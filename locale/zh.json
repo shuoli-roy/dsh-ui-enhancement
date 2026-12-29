@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "DSH UI Enhancement",
+    "description": "在“设置 → 插件设置”中分别管理界面增强以及已启用的 DSH-Codex Relay 和 Connect。高级调试位于 Relay 设置页。可预览和应用 VS Code、JetBrains 或 Zed 主题，设置桌面宠物与提示音。独立置顶宠物窗口仅支持 Windows。"
+  }
+}

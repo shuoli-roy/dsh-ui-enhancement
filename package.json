@@ -1,0 +1,77 @@
+{
+  "name": "dsh-ui-enhancement",
+  "version": "1.5.1",
+  "description": "One Plugin settings entry for DSH-Codex Relay, DSH-Codex Connect and DSH UI Enhancement. Preview and apply VS Code, JetBrains and Zed themes, configure a pixel desktop pet and choose notification sounds.",
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "jetbrains",
+    "plugin",
+    "skin",
+    "theme",
+    "theme-importer",
+    "themes",
+    "ui",
+    "ui-enhancement",
+    "vscode",
+    "zed",
+    "pet",
+    "desktop-pet",
+    "session-companion",
+    "notification-sounds",
+    "always-on-top"
+  ],
+  "license": "MIT",
+  "author": "zxbc",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shuoli-roy/dsh-ui-enhancement.git"
+  },
+  "homepage": "https://github.com/shuoli-roy/dsh-ui-enhancement",
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "pet-native.cs",
+    "pet-native.json",
+    "pet-native.html",
+    "webview2/Microsoft.Web.WebView2.Core.dll",
+    "webview2/Microsoft.Web.WebView2.WinForms.dll",
+    "webview2/WebView2Loader.dll",
+    "app.manifest"
+  ],
+  "dependencies": {},
+  "devDependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-client-ui-theme": "^0.4.0-rc.1"
+  },
+  "engines": {
+    "dsh": "^0.4.0-rc.1"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-theme"
+      ]
+    }
+  }
+}

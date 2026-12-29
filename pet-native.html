@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="dark">
+<style>
+  html, body { margin:0; width:560px; height:520px; overflow:hidden; background:transparent; }
+  body { font-family:-apple-system,"PingFang SC","Helvetica Neue",sans-serif; user-select:none; -webkit-user-select:none; }
+  #pet.due-pet { position:absolute; right:24px; bottom:118px; left:auto; top:auto; --pet-scale:0.335; }
+  #pet.due-pet[data-bubble="left"] { flex-direction:row; align-items:center; }
+  #pet.due-pet[data-bubble="right"] { flex-direction:row-reverse; align-items:center; }
+  #pet.due-pet[data-bubble="down"] { flex-direction:column-reverse; }
+  #pet.due-pet[data-bubble="left"] .due-pet-bubble::after { left:100%; top:50%; bottom:auto; transform:translateY(-50%); border:10px solid transparent; border-left-color:rgba(14,26,78,.92); border-bottom-width:10px; }
+  #pet.due-pet[data-bubble="right"] .due-pet-bubble::after { right:100%; left:auto; top:50%; bottom:auto; transform:translateY(-50%); border:10px solid transparent; border-right-color:rgba(14,26,78,.92); border-bottom-width:10px; }
+  #pet.due-pet[data-bubble="down"] .due-pet-bubble::after { top:-9px; bottom:auto; border:10px solid transparent; border-bottom-color:rgba(14,26,78,.92); border-top-width:0; }
+  #pet .due-pet-bubble { width:max-content !important; max-width:min(280px,calc(100vw - 32px)) !important; min-width:110px; box-sizing:border-box; }
+  #pet .due-pet-stage, #pet .due-pet-bubble { opacity:var(--pet-opacity,1); }
+  #pet .due-pet-menu button.hover { background:rgba(255,255,255,.12); }
+</style>
+<style>
+          .due-pet{position:fixed;z-index:70;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;user-select:none;-webkit-user-select:none;font-family:-apple-system,"PingFang SC","Helvetica Neue",sans-serif;--pet-scale:0.67;}
+          .due-pet[data-mode="working"],.due-pet[data-mode="done"]{gap:22px;}
+          .due-pet-bubble{pointer-events:auto;position:relative;width:252px;max-width:calc(100vw - 32px);padding:10px 14px 12px;border-radius:14px;background:rgba(14,26,78,.92);box-shadow:0 6px 18px rgba(10,20,60,.35);color:#fff;backdrop-filter:blur(6px);cursor:grab;}
+          .due-pet-bubble::after{content:"";position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);border:10px solid transparent;border-top-color:rgba(14,26,78,.92);border-bottom-width:0;}
+          .due-pet-bubble.pop{animation:due-pet-pop .4s cubic-bezier(.34,1.4,.64,1);}
+          @keyframes due-pet-pop{0%{transform:scale(.7);opacity:0;}100%{transform:scale(1);opacity:1;}}
+          .due-pet-bubble-title{font-size:13px;font-weight:700;margin-bottom:3px;letter-spacing:.2px;}
+          .due-pet-bubble-body{font-size:11px;line-height:1.5;color:rgba(255,255,255,.82);white-space:pre-line;max-height:108px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.35) transparent;}
+          .due-pet-bubble-body::-webkit-scrollbar{width:4px;}
+          .due-pet-bubble-body::-webkit-scrollbar-thumb{background:rgba(255,255,255,.3);border-radius:2px;}
+          .due-pet-stage{pointer-events:auto;position:relative;width:calc(262px * var(--pet-scale));height:calc(200px * var(--pet-scale));cursor:grab;flex-shrink:0;touch-action:none;}
+          .due-pet-canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(240px * var(--pet-scale));height:calc(174px * var(--pet-scale));image-rendering:pixelated;image-rendering:crisp-edges;filter:drop-shadow(0 6px 10px rgba(20,35,110,.35));}
+          .due-pet .expr-default,.due-pet .expr-happy,.due-pet .expr-sleep,.due-pet .expr-worry,.due-pet .expr-focus,.due-pet .expr-off,.due-pet .zzz,.due-pet .spark,.due-pet .drop,.due-pet .sweat{display:none;}
+          .due-pet[data-mode="starting"] .expr-default{display:block;}
+          .due-pet[data-mode="done"] .expr-happy{display:block;}
+          .due-pet[data-mode="idle"] .expr-sleep{display:block;}
+          .due-pet[data-mode="attention"] .expr-worry{display:block;}
+          .due-pet[data-mode="working"] .expr-focus{display:block;}
+          .due-pet[data-mode="offline"] .expr-off{display:block;}
+          .due-pet[data-mode="offline"] .due-pet-canvas{filter:grayscale(1) drop-shadow(0 6px 10px rgba(20,35,110,.3));}
+          .due-pet[data-mode="working"] .drop,.due-pet[data-mode="done"] .drop{display:block;animation:due-pet-drop 1.4s ease-in infinite;}
+          .due-pet .d1{animation-delay:0s;}.due-pet .d2{animation-delay:.35s;}.due-pet .d3{animation-delay:.7s;}
+          @keyframes due-pet-drop{0%{transform:translateY(0);opacity:0;}30%{opacity:1;}100%{transform:translateY(26px);opacity:0;}}
+          .due-pet[data-mode="working"] .sweat{display:block;animation:due-pet-sweat 2.2s ease-in infinite;}
+          @keyframes due-pet-sweat{0%,60%{transform:translateY(0);opacity:0;}70%{opacity:1;}100%{transform:translateY(14px);opacity:0;}}
+          .due-pet[data-mode="idle"] .zzz{display:block;animation:due-pet-zzz 2.6s ease-in infinite;}
+          .due-pet .zzz{position:absolute;left:38%;top:12%;font-size:15px;font-weight:800;color:#3B52E8;text-shadow:0 1px 2px rgba(255,255,255,.8);z-index:4;}
+          .due-pet .z1{left:40%;top:8%;font-size:12px;animation-delay:.2s;}
+          .due-pet .z2{left:48%;top:2%;font-size:17px;animation-delay:.7s;}
+          .due-pet .z3{left:56%;top:0;font-size:13px;animation-delay:1.1s;}
+          @keyframes due-pet-zzz{0%{transform:translateY(6px) scale(.8);opacity:0;}30%{opacity:1;}100%{transform:translateY(-12px) scale(1.15);opacity:0;}}
+          .due-pet[data-mode="done"] .spark{display:block;animation:due-pet-twinkle 1.6s ease-in-out infinite;}
+          .due-pet .spark{position:absolute;z-index:4;color:#FFD66B;font-size:15px;text-shadow:0 0 6px rgba(255,214,107,.8);}
+          .due-pet .s1{left:12%;top:30%;}.due-pet .s2{left:82%;top:20%;font-size:12px;animation-delay:.3s;}
+          .due-pet .s3{left:78%;top:55%;font-size:11px;animation-delay:.6s;}.due-pet .s4{left:15%;top:70%;font-size:12px;animation-delay:.9s;}
+          @keyframes due-pet-twinkle{0%,100%{transform:scale(.6) rotate(0);opacity:.4;}50%{transform:scale(1.2) rotate(20deg);opacity:1;}}
+          .due-pet[data-mode="idle"] .due-pet-stage,.due-pet[data-mode="done"] .due-pet-stage{animation:due-pet-bob 3.2s ease-in-out infinite;}
+          .due-pet[data-mode="working"] .due-pet-stage{animation:due-pet-bob 2.2s ease-in-out infinite;}
+          @keyframes due-pet-bob{0%,100%{transform:translateY(0);}50%{transform:translateY(-5px);}}
+          .due-pet[data-mode="working"] .tail,.due-pet[data-mode="done"] .tail{animation:due-pet-wag 1.6s ease-in-out infinite;transform-origin:188px 104px;}
+          .due-pet[data-mode="attention"] .tail{animation:due-pet-wag .9s ease-in-out infinite;transform-origin:188px 104px;}
+          @keyframes due-pet-wag{0%,100%{transform:rotate(-5deg);}50%{transform:rotate(7deg);}}
+          .due-pet[data-mode="working"] .spout,.due-pet[data-mode="done"] .spout{display:block;}
+          .due-pet[data-mode="working"] .spout{animation:due-pet-spout 1.8s ease-in-out infinite;}
+          @keyframes due-pet-spout{0%,100%{transform:translateY(0);opacity:.85;}50%{transform:translateY(-2px);opacity:1;}}
+          .due-pet.dragging{cursor:grabbing;}
+          .due-pet-menu{pointer-events:auto;position:absolute;right:0;bottom:calc(100% + 8px);z-index:5;min-width:190px;display:flex;flex-direction:column;gap:2px;padding:6px;border-radius:10px;background:rgba(16,22,40,.96);border:1px solid rgba(255,255,255,.14);box-shadow:0 10px 24px rgba(0,0,0,.35);}
+          .due-pet-menu button{font:inherit;font-size:12px;text-align:left;padding:7px 9px;border:0;border-radius:6px;background:transparent;color:#fff;cursor:pointer;}
+          .due-pet-menu button:hover{background:rgba(255,255,255,.12);}
+          .due-pet-menu .menu-title{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.5);padding:5px 9px 2px;}
+        </style>
+</head>
+<body>
+  <div class="due-pet" id="pet" data-mode="idle" data-bubble="left">
+    <div class="due-pet-bubble pop" id="bubble" style="display:none">
+      <div class="due-pet-bubble-title" id="title">休息中</div>
+      <div class="due-pet-bubble-body" id="body">没有运行中的任务</div>
+    </div>
+    <div class="due-pet-stage" id="stage">
+      <canvas class="due-pet-canvas" id="canvas" width="480" height="348"></canvas>
+      <span class="zzz z1">z</span>
+      <span class="zzz z2">z</span>
+      <span class="zzz z3">z</span>
+      <span class="spark s1">✦</span>
+      <span class="spark s2">✦</span>
+      <span class="spark s3">✦</span>
+      <span class="spark s4">✦</span>
+    </div>
+    <!-- Legacy HTML context menu disabled: native WinForms ContextMenuStrip is the only menu now. -->
+    <div class="due-pet-menu" id="menu" style="display:none">
+      <div class="menu-title">DSH Pet</div>
+      <button data-action="bubble">隐藏气泡</button>
+      <button data-action="smaller">缩小</button>
+      <button data-action="larger">放大</button>
+      <button data-action="focus">打开DSH桌面端</button>
+      <button data-action="reset">重置位置</button>
+    </div>
+  </div>
+<script>
+const DATA = {"palette":{".":"#00000000","b":"#546AF5","B":"#2E46D0","w":"#FFFFFF","K":"#0F1B4D","P":"#FF9EBB","R":"#8FB0FF","g":"#9AA3B8","G":"#6E7690","q":"#F0F2F7","k":"#3A4154"},"sprites":{"default":["................................................................................","................................................................................","................................................................................","................................................................................","................................................................................","................................................................................","................................................................................","................................................................................","................................................................................","...................................................b............................","...................................................bb...........................","...................................bbbbbbbb.......bbb...........................","........................bbbbbbbbbbbbbbbbbb........bbbb..........................",".....................bbbbbbbbbbbbbbbbbbbb.........bbbbbb...........bb...........","...................bbbbbbbbbbbbbbbbbbbbbb.........bbbbbbb.........bbbb..........","..................bbbbbbbbbbbbbbbbbbbbbbb.........bbbbbbbb...bbbbbbbbb..........","................bbbbbbbbbbbbbbbbbbbbbbbbbb........bbbbbbbbbbbbbbbbbbb...........","................bbbbbbbbbbbbbbbbbbbbbbbbbbbb......bbbbbbbbbbbbbbbbbbb...........","...............bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....bbbbbbbbbbbbbbbbbbb...........","..............bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....bbbbbbbbbbbbbbbbb............",".............bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb....bbbbbbbbbbbbbbbbb............",".............bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb....bbbbbbbbbbbbbbb.............","............bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb....bbbbbbbbbbbbb..............","............bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb....bbbbbbbbbb................","............bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbwwwwbbbb...bbbbbbb...................","............bbbbwwwwwwbbbbbbbbbbbbbbbbbbbwwwwwwwwbbbbbbbbbbb....................","...........bbbbbwwwwwwwwwbbbbbbbbbbbbbbbbwwwwwwwwbbbbbbbbbbb....................","...........bbbbbwwwwwwwwwwwbbbbbbbbbbbbbwwwwwwwKKwbbbbbbbbbb....................","...........bbbbbwwwwwwwwwwwwwbbbbbbbbbbbwwwwwwKKKKbbbbPPPbbb....................","...........bbbbbwwwwwwwwwwwwwwwbbbbbbbbbwwwwwwKKKKbbbPPPPPbb....................","...........bbbbbwwwwwwwwwwwwwwwwbbbbbbbbwwwwwwKKKKbbbPPPPPbb....................","...........bbbbbbwwwwwwwwwwwwwwwwbbbbbbbbwwwwwwKKbbbbbPPPbb.....................","...........bbbbbbwwwwwwwwwwwwwwwwwbbbbbbbwwwwwwwwbbbbbbbbbb.....................","............bbbbbwwwwwwwwwwwwwwwwwwbbbbbbbbwwwwbbbbbbbbbbbb.....................","............bbbbbbwwwwwwwwwwwwwwwwwwbbbbbbbbbbbbbbbbbbbbbb......................","............bbbbbbwwwwwwwwwwwwwwwwwwbbbbbbbbbbbbbbbbbbbbbb......................","............bbbbbbbwwwwwwwwwwwwwwwwwwbbbbbbbbbbbbbKKKKKKbb......................",".............bbbbbbwwwwwwwwwwwwwwwwwwwbbbbbbbbbbbbbbbbbbb.......................",".............bbbbbbbwwwwwwwwwwwwwwwwwwbbbbbbbbbbbbbbbbbb........................","..............bbbbbbbwwwwwwwwwwwwwwwwwwbbbbbbbbbbbbbbbbb........................","..............bbbbbbbbwwwwwwwwbbbwwwwwwwbbbbbbbbbbbbbbb.........................","...............bbbbbbbbwwwwwwwbbbbbwwwwwwbbbbbbbbbbbbb..........................","................bbbbbbbbwwwwwwbbbbbbwwwwwbbbbbbbbbbbb...........................","................bbbbbbbbbwwwwwwbbbbbbwwwwwbbbbbbbbbbb...........................",".................bbbbbbbbbbwwwwbbbbbbbbwwwwbbbbbbbbbbbb.........................","..................bbbbbbbbbbbbbbbbbbbbbbwwwwbbbbbbbbbbbbb.......................","...................bbbbbbbbbbbbbbbbbbbbbbbbwwbbbbbbbbbbbbb......................",".....................bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.......................","......................bbbbbbbbbbbbbbbbbbbbbbbbb...bbbbb.........................","........................bbbbbbbbbbbbbbbbbbbbb...................................","..........................bbbbbbbbbbbbbbbbb.....................................","............................bbbbbbbbbbbbb.......................................","................................................................................","................................................................................","................................................................................","................................................................................","................................................................................","................................................................................"],"working":["................................................................................","............................RRRR.........RRRR...................................","...........................RRRRRRR.....RRRRRRR..................................","...........................RRRRRRRR..RRRRRRRRR..................................","............................RRRRRRRRRRRRRRRRR...................................","................................RRRRRRRRR.......................................",".................................RRRRRR.........................................","..................................RRRR..........................................","...................................RR...........................................","...................................RR..............b............................","...................................RR..............bb...........................","...................................RRbbbbbb.......bbb...........................","........................bbbbbbbbbbbbbbbbbb........bbbb..........................",".....................bbbbbbbbbbbbbbbbbbbb.........bbbbbb...........bb...........","...................bbbbbbbbbbbbbbbbbbbbbb.........bbbbbbb.........bbbb..........","..................bbbbbbbbbbbbbbbbbbbbbbb.........bbbbbbbb...bbbbbbbbb..........","................bbbbbbbbbbbbbbbbbbbbbbbbbb........bbbbbbbbbbbbbbbbbbb...........","................bbbbbbbbbbbbbbbbbbbbbbbbbbbb......bbbbbbbbbbbbbbbbbbb...........","...............bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....bbbbbbbbbbbbbbbbbbb...........","..............bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....bbbbbbbbbbbbbbbbb............",".............bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb....bbbbbbbbbbbbbbbbb............",".............bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb....bbbbbbbbbbbbbbb.............","............bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb....bbbbbbbbbbbbb..............","............bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbBBBBbbbb....bbbbbbbbbb................","............bbbbbbbbbbbbbbbbbbbbbbbbbbbBBBbbbbBBBbb...bbbbbbb...................","............bbbbwwwwwwbbbbbbbbbbbbbbbbbbbbbbbbbbbBBbbbbbbbbb....................","...........bbbbbwwwwwwwwwbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb....................","...........bbbbbwwwwwwwwwwwbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb....................","...........bbbbbwwwwwwwwwwwwwbbbbbbbbbbbbbwwwwwwbbbbbbPPPbbb....................","...........bbbbbwwwwwwwwwwwwwwwbbbbbbbbbbwwwwwwKKbbbbPPPPPbb....................","...........bbbbbwwwwwwwwwwwwwwwwbbbbbbbbwwwwwwKKKKbbbPPPPPbb....................","...........bbbbbbwwwwwwwwwwwwwwwwbbbbbbbwwwwwwKKKKbbbbPPPbb.....................","...........bbbbbbwwwwwwwwwwwwwwwwwbbbbbbbwwwwwKKKKbbbbbbbbb.....................","............bbbbbwwwwwwwwwwwwwwwwwwbbbbbbbwwwwwKKbbbbbbbbbb.....................","............bbbbbbwwwwwwwwwwwwwwwwwwbbbbbbbbbbbbbbbbbbbbbb......................","............bbbbbbwwwwwwwwwwwwwwwwwwbbbbbbbbbbbbbbbbbbbbbb......................","............bbbbbbbwwwwwwwwwwwwwwwwwwbbbbbbbbbbbbbKKKKKKbb......................",".............bbbbbbwwwwwwwwwwwwwwwwwwwbbbbbbbbbbbbbbbbbbb.......................",".............bbbbbbbwwwwwwwwwwwwwwwwwwbbbbbbbbbbbbbbbbbb........................","..............bbbbbbbwwwwwwwwwwwwwwwwwwbbbbbbbbbbbbbbbbb........................","..............bbbbbbbbwwwwwwwwbbbwwwwwwwbbbbbbbbbbbbbbb.........................","...............bbbbbbbbwwwwwwwbbbbbwwwwwwbbbbbbbbbbbbb..........................","................bbbbbbbbwwwwwwbbbbbbwwwwwbbbbbbbbbbbb...........................","................bbbbbbbbbwwwwwwbbbbbbwwwwwbbbbbbbbbbb...........................",".................bbbbbbbbbbwwwwbbbbbbbbwwwwbbbbbbbbbbbb.........................","..................bbbbbbbbbbbbbbbbbbbbbbwwwwbbbbbbbbbbbbb.......................","...................bbbbbbbbbbbbbbbbbbbbbbbbwwbbbbbbbbbbbbb......................",".....................bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.......................","......................bbbbbbbbbbbbbbbbbbbbbbbbb...bbbbb.........................","........................bbbbbbbbbbbbbbbbbbbbb...................................","..........................bbbbbbbbbbbbbbbbb.....................................","............................bbbbbbbbbbbbb.......................................","................................................................................","................................................................................","................................................................................","................................................................................","................................................................................","................................................................................"],"attention":["................................................................................","................................................................................","................................................................................","................................................................................","................................................................................","................................................................................","................................................................................","................................................................................","................................................................................","...................................................b............................","...................................................bb...........................","...................................bbbbbbbb.......bbb...........................","........................bbbbbbbbbbbbbbbbbb........bbbb..........................",".....................bbbbbbbbbbbbbbbbbbbb.........bbbbbb...........bb...........","...................bbbbbbbbbbbbbbbbbbbbbb.........bbbbbbb.........bbbb..........","..................bbbbbbbbbbbbbbbbbbbbbbb.........bbbbbbbb...bbbbbbbbb..........","................bbbbbbbbbbbbbbbbbbbbbbbbbb........bbbbbbbbbbbbbbbbbbb...........","................bbbbbbbbbbbbbbbbbbbbbbbbbbbb......bbbbbbbbbbbbbbbbbbb...........","...............bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....bbbbbbbbbbbbbbbbbbb...........","..............bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....bbbbbbbbbbbbbbbbb............",".............bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbBbb....bbbbbbbbbbbbbbbbb............",".............bbbbbbbbbbbbbbbbbbbbbbbbbbbbbBBbBBb....bbbbbbbbbbbbbbb.............","............bbbbbbbbbbbbbbbbbbbbbbbbbbbbBBbbbbbBB....bbbbbbbbbbbbb..............","............bbbbbbbbbbbbbbbbbbbbbbbbbbbBbbbwwwwbbBB...bbbbbbbbbb................","............bbbbbbbbbbbbbbbbbbbbbbbbbbbbbwwwwwwwwbb...bbbbbbb...................","............bbbbwwwwwwbbbbbbbbbbbbbbbbbbwwwwwwwwwwbbbbbbbbbb....................","...........bbbbbwwwwwwwwwbbbbbbbbbbbbbbbwwwwwwwwwwbbbbbbbbbb....................","...........bbbbbwwwwwwwwwwwbbbbbbbbbbbbwwwwwwwwKKKwbbbbbbbbb....................","...........bbbbbwwwwwwwwwwwwwbbbbbbbbbbwwwwwwwKKKKKbbbPPPbbb....................","...........bbbbbwwwwwwwwwwwwwwwbbbbbbbbwwwwwwwKKKKKbbPPPPPbb....................","...........bbbbbwwwwwwwwwwwwwwwwbbbbbbbwwwwwwwKKKKKbbPPPPPbb....................","...........bbbbbbwwwwwwwwwwwwwwwwbbbbbbwwwwwwwKKKKKbbbPPPbb.....................","...........bbbbbbwwwwwwwwwwwwwwwwwbbbbbbwwwwwwwKKKbbbbbbbbb.....................","............bbbbbwwwwwwwwwwwwwwwwwwbbbbbwwwwwwwwwwbbbbKbbbb.....................","............bbbbbbwwwwwwwwwwwwwwwwwwbbbbbwwwwwwwwbbbbKbKKb......................","............bbbbbbwwwwwwwwwwwwwwwwwwbbbbbbbwwwwbbbbbKbbbbK......................","............bbbbbbbwwwwwwwwwwwwwwwwwwbbbbbbbbbbbbbbbKbbbbK......................",".............bbbbbbwwwwwwwwwwwwwwwwwwwbbbbbbbbbbbbbbKbbbbK......................",".............bbbbbbbwwwwwwwwwwwwwwwwwwbbbbbbbbbbbbbbKbbb.K......................","..............bbbbbbbwwwwwwwwwwwwwwwwwwbbbbbbbbbbbbbbKbKK.......................","..............bbbbbbbbwwwwwwwwbbbwwwwwwwbbbbbbbbbbbbbbK.........................","...............bbbbbbbbwwwwwwwbbbbbwwwwwwbbbbbbbbbbbbb..........................","................bbbbbbbbwwwwwwbbbbbbwwwwwbbbbbbbbbbbb...........................","................bbbbbbbbbwwwwwwbbbbbbwwwwwbbbbbbbbbbb...........................",".................bbbbbbbbbbwwwwbbbbbbbbwwwwbbbbbbbbbbbb.........................","..................bbbbbbbbbbbbbbbbbbbbbbwwwwbbbbbbbbbbbbb.......................","...................bbbbbbbbbbbbbbbbbbbbbbbbwwbbbbbbbbbbbbb......................",".....................bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.......................","......................bbbbbbbbbbbbbbbbbbbbbbbbb...bbbbb.........................","........................bbbbbbbbbbbbbbbbbbbbb...................................","..........................bbbbbbbbbbbbbbbbb.....................................","............................bbbbbbbbbbbbb.......................................","................................................................................","................................................................................","................................................................................","................................................................................","................................................................................","................................................................................"],"done":["................................................................................","................................................................................","................................................................................","................................................................................","................................................................................","................................................................................","................................................................................","................................................................................","................................................................................","...................................................b............................","...................................................bb...........................","...................................bbbbbbbb.......bbb...........................","........................bbbbbbbbbbbbbbbbbb........bbbb..........................",".....................bbbbbbbbbbbbbbbbbbbb.........bbbbbb...........bb...........","...................bbbbbbbbbbbbbbbbbbbbbb.........bbbbbbb.........bbbb..........","..................bbbbbbbbbbbbbbbbbbbbbbb.........bbbbbbbb...bbbbbbbbb..........","................bbbbbbbbbbbbbbbbbbbbbbbbbb........bbbbbbbbbbbbbbbbbbb...........","................bbbbbbbbbbbbbbbbbbbbbbbbbbbb......bbbbbbbbbbbbbbbbbbb...........","...............bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....bbbbbbbbbbbbbbbbbbb...........","..............bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....bbbbbbbbbbbbbbbbb............",".............bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb....bbbbbbbbbbbbbbbbb............",".............bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb....bbbbbbbbbbbbbbb.............","............bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb....bbbbbbbbbbbbb..............","............bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb....bbbbbbbbbb................","............bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbKbbbbb...bbbbbbb...................","............bbbbwwwwwwbbbbbbbbbbbbbbbbbbbbbbKbKbbbbbbbbbbbbb....................","...........bbbbbwwwwwwwwwbbbbbbbbbbbbbbbbbbKbbbKbbbbbbbbbbbb....................","...........bbbbbwwwwwwwwwwwbbbbbbbbbbbbbbbKbbbbbKbbbbbbbbbbb....................","...........bbbbbwwwwwwwwwwwwwbbbbbbbbbbbbbKbbbbbKbbbbbPPPbbb....................","...........bbbbbwwwwwwwwwwwwwwwbbbbbbbbbbKbbbbbbbKbbbPPPPPbb....................","...........bbbbbwwwwwwwwwwwwwwwwbbbbbbbbKbbbbbbbbbKbbPPPPPbb....................","...........bbbbbbwwwwwwwwwwwwwwwwbbbbbbKbbbbbbbbbbbKbbPPPbb.....................","...........bbbbbbwwwwwwwwwwwwwwwwwbbbbbbbbbbbbbbbbbbbbbbbbb.....................","............bbbbbwwwwwwwwwwwwwwwwwwbbbbbbbbbbbbbbbbbbbbbbbb.....................","............bbbbbbwwwwwwwwwwwwwwwwwwbbbbbbbbbbbbbbbbbbbbbb......................","............bbbbbbwwwwwwwwwwwwwwwwwwbbbbbbbbbKbbbbbbbbbbbK......................","............bbbbbbbwwwwwwwwwwwwwwwwwwbbbbbbbbbKbbbbbbbbbbK......................",".............bbbbbbwwwwwwwwwwwwwwwwwwwbbbbbbbbKbbbbbbbbbK.......................",".............bbbbbbbwwwwwwwwwwwwwwwwwwbbbbbbbbbKbbbbbbbbK.......................","..............bbbbbbbwwwwwwwwwwwwwwwwwwbbbbbbbbbKKbbbbKK........................","..............bbbbbbbbwwwwwwwwbbbwwwwwwwbbbbbbbbbbKKKKb.........................","...............bbbbbbbbwwwwwwwbbbbbwwwwwwbbbbbbbbbbbbb..........................","................bbbbbbbbwwwwwwbbbbbbwwwwwbbbbbbbbbbbb...........................","................bbbbbbbbbwwwwwwbbbbbbwwwwwbbbbbbbbbbb...........................",".................bbbbbbbbbbwwwwbbbbbbbbwwwwbbbbbbbbbbbb.........................","..................bbbbbbbbbbbbbbbbbbbbbbwwwwbbbbbbbbbbbbb.......................","...................bbbbbbbbbbbbbbbbbbbbbbbbwwbbbbbbbbbbbbb......................",".....................bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.......................","......................bbbbbbbbbbbbbbbbbbbbbbbbb...bbbbb.........................","........................bbbbbbbbbbbbbbbbbbbbb...................................","..........................bbbbbbbbbbbbbbbbb.....................................","............................bbbbbbbbbbbbb.......................................","................................................................................","................................................................................","................................................................................","................................................................................","................................................................................","................................................................................"],"idle":["................................................................................","................................................................................","................................................................................","................................................................................","................................................................................","................................................................................","................................................................................","................................................................................","................................................................................","...................................................b............................","...................................................bb...........................","...................................bbbbbbbb.......bbb...........................","........................bbbbbbbbbbbbbbbbbb........bbbb..........................",".....................bbbbbbbbbbbbbbbbbbbb.........bbbbbb...........bb...........","...................bbbbbbbbbbbbbbbbbbbbbb.........bbbbbbb.........bbbb..........","..................bbbbbbbbbbbbbbbbbbbbbbb.........bbbbbbbb...bbbbbbbbb..........","................bbbbbbbbbbbbbbbbbbbbbbbbbb........bbbbbbbbbbbbbbbbbbb...........","................bbbbbbbbbbbbbbbbbbbbbbbbbbbb......bbbbbbbbbbbbbbbbbbb...........","...............bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....bbbbbbbbbbbbbbbbbbb...........","..............bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....bbbbbbbbbbbbbbbbb............",".............bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb....bbbbbbbbbbbbbbbbb............",".............bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb....bbbbbbbbbbbbbbb.............","............bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb....bbbbbbbbbbbbb..............","............bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb....bbbbbbbbbb................","............bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...bbbbbbb...................","............bbbbwwwwwwbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb....................","...........bbbbbwwwwwwwwwbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb....................","...........bbbbbwwwwwwwwwwwbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb....................","...........bbbbbwwwwwwwwwwwwwbbbbbbbbbbbbbbbbbbbbbbbbbPPPbbb....................","...........bbbbbwwwwwwwwwwwwwwwbbbbbbbbbbbbbbbbbbbbbbPPPPPbb....................","...........bbbbbwwwwwwwwwwwwwwwwbbbbbbbKKKKKKKKKKKKbbPPPPPbb....................","...........bbbbbbwwwwwwwwwwwwwwwwbbbbbbbbbbbbbbbbbbbbbPPPbb.....................","...........bbbbbbwwwwwwwwwwwwwwwwwbbbbbbbbbbbbbbbbbbbbbbbbb.....................","............bbbbbwwwwwwwwwwwwwwwwwwbbbbbbbbbbbbbbbbbbbbbbbb.....................","............bbbbbbwwwwwwwwwwwwwwwwwwbbbbbbbbbbbbbbbbbbbbbb......................","............bbbbbbwwwwwwwwwwwwwwwwwwbbbbbbbbbbbbbbbbbbbbbb......................","............bbbbbbbwwwwwwwwwwwwwwwwwwbbbbbbbbbbbbbbbKKKKKb......................",".............bbbbbbwwwwwwwwwwwwwwwwwwwbbbbbbbbbbbbbbbbbbb.......................",".............bbbbbbbwwwwwwwwwwwwwwwwwwbbbbbbbbbbbbbbbbbb........................","..............bbbbbbbwwwwwwwwwwwwwwwwwwbbbbbbbbbbbbbbbbb........................","..............bbbbbbbbwwwwwwwwbbbwwwwwwwbbbbbbbbbbbbbbb.........................","...............bbbbbbbbwwwwwwwbbbbbwwwwwwbbbbbbbbbbbbb..........................","................bbbbbbbbwwwwwwbbbbbbwwwwwbbbbbbbbbbbb...........................","................bbbbbbbbbwwwwwwbbbbbbwwwwwbbbbbbbbbbb...........................",".................bbbbbbbbbbwwwwbbbbbbbbwwwwbbbbbbbbbbbb.........................","..................bbbbbbbbbbbbbbbbbbbbbbwwwwbbbbbbbbbbbbb.......................","...................bbbbbbbbbbbbbbbbbbbbbbbbwwbbbbbbbbbbbbb......................",".....................bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.......................","......................bbbbbbbbbbbbbbbbbbbbbbbbb...bbbbb.........................","........................bbbbbbbbbbbbbbbbbbbbb...................................","..........................bbbbbbbbbbbbbbbbb.....................................","............................bbbbbbbbbbbbb.......................................","................................................................................","................................................................................","................................................................................","................................................................................","................................................................................","................................................................................"],"offline":["................................................................................","................................................................................","................................................................................","................................................................................","................................................................................","................................................................................","................................................................................","................................................................................","................................................................................","...................................................g............................","...................................................gg...........................","...................................gggggggg.......ggg...........................","........................gggggggggggggggggg........gggg..........................",".....................gggggggggggggggggggg.........gggggg...........gg...........","...................gggggggggggggggggggggg.........ggggggg.........gggg..........","..................ggggggggggggggggggggggg.........gggggggg...ggggggggg..........","................gggggggggggggggggggggggggg........ggggggggggggggggggg...........","................gggggggggggggggggggggggggggg......ggggggggggggggggggg...........","...............gggggggggggggggggggggggggggggg.....ggggggggggggggggggg...........","..............gggggggggggggggggggggggggggggggg.....ggggggggggggggggg............",".............gggggggggggggggggggggggggggggggggg....ggggggggggggggggg............",".............ggggggggggggggggggggggggggggggggggg....ggggggggggggggg.............","............ggggggggggggggggggggggggggggggggggggg....ggggggggggggg..............","............gggggggggggggggggggggggggggggggggggggg....gggggggggg................","............gggggggggggggggggggggggggggkgggggggggkg...ggggggg...................","............ggggqqqqqqggggggggggggggggggkgggggggkggggggggggg....................","...........gggggqqqqqqqqqggggggggggggggggkgggggkgggggggggggg....................","...........gggggqqqqqqqqqqqgggggggggggggggkgggkggggggggggggg....................","...........gggggqqqqqqqqqqqqqggggggggggggggkgkgggggggggggggg....................","...........gggggqqqqqqqqqqqqqqqgggggggggggggkggggggggggggggg....................","...........gggggqqqqqqqqqqqqqqqqgggggggggggkgkgggggggggggggg....................","...........ggggggqqqqqqqqqqqqqqqqgggggggggkgggkgggggggggggg.....................","...........ggggggqqqqqqqqqqqqqqqqqgggggggkgggggkggggggggggg.....................","............gggggqqqqqqqqqqqqqqqqqqgggggkgggggggkgggggggggg.....................","............ggggggqqqqqqqqqqqqqqqqqqgggkgggggggggkgggggggg......................","............ggggggqqqqqqqqqqqqqqqqqqgggggggggggggggggggggg......................","............gggggggqqqqqqqqqqqqqqqqqqggggggggggggggggggggg......................",".............ggggggqqqqqqqqqqqqqqqqqqqgggggggggggggkkkkkk.......................",".............gggggggqqqqqqqqqqqqqqqqqqgggggggggggggggggg........................","..............gggggggqqqqqqqqqqqqqqqqqqggggggggggggggggg........................","..............ggggggggqqqqqqqqgggqqqqqqqggggggggggggggg.........................","...............ggggggggqqqqqqqgggggqqqqqqggggggggggggg..........................","................ggggggggqqqqqqggggggqqqqqgggggggggggg...........................","................gggggggggqqqqqqggggggqqqqqggggggggggg...........................",".................ggggggggggqqqqggggggggqqqqgggggggggggg.........................","..................ggggggggggggggggggggggqqqqggggggggggggg.......................","...................ggggggggggggggggggggggggqqggggggggggggg......................",".....................gggggggggggggggggggggggggggggggggggg.......................","......................ggggggggggggggggggggggggg...ggggg.........................","........................ggggggggggggggggggggg...................................","..........................ggggggggggggggggg.....................................","............................ggggggggggggg.......................................","................................................................................","................................................................................","................................................................................","................................................................................","................................................................................","................................................................................"]}};
+const root = document.getElementById('pet');
+const bubble = document.getElementById('bubble');
+const title = document.getElementById('title');
+const body = document.getElementById('body');
+const stage = document.getElementById('stage');
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const menu = document.getElementById('menu');
+let mode = 'idle';
+let bubbleVisible = false;
+let menuOpen = false;
+let menuRect = null;
+let pressedItem = null;
+let dragging = null;
+let scale = 0.335;
+let menuLabels = { bubble: '隐藏气泡' };
+
+function post(message) {
+  try { window.chrome.webview.postMessage(message); } catch (e) { }
+}
+
+function sprite() { return DATA.sprites[mode] || DATA.sprites.default; }
+function spoutInfo() {
+  const rows = sprite();
+  let x0 = 999, x1 = -1, y0 = 999;
+  for (let y = 0; y < rows.length && y < 58; y++) {
+    const row = rows[y];
+    for (let x = 0; x < 80 && x < row.length; x++) {
+      if (row[x] !== 'R') continue;
+      if (x < x0) x0 = x;
+      if (x > x1) x1 = x;
+      if (y < y0) y0 = y;
+    }
+  }
+  return x1 >= 0 ? { cx: Math.round((x0 + x1) / 2), y0 } : null;
+}
+let spout = spoutInfo();
+
+function draw(now) {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const rows = sprite();
+  for (let y = 0; y < rows.length && y < 58; y++) {
+    const row = rows[y];
+    for (let x = 0; x < 80 && x < row.length; x++) {
+      const color = DATA.palette[row[x]];
+      if (!color || row[x] === '.') continue;
+      ctx.fillStyle = color;
+      ctx.fillRect(x * 6, y * 6, 6, 6);
+    }
+  }
+  if ((mode === 'working' || mode === 'done') && spout) {
+    ctx.fillStyle = DATA.palette.R;
+    for (let i = 0; i < 3; i++) {
+      const phase = (((now / 450 + i / 3) % 1) + 1) % 1;
+      const yy = Math.max(0, spout.y0 - 1 + Math.floor(phase * 7));
+      ctx.fillRect((spout.cx - 1 + i) * 6, yy * 6, 6, 6);
+    }
+  }
+  requestAnimationFrame(draw);
+}
+
+const COPY = {
+  starting: ['启动中', '正在准备工作区'],
+  idle: ['休息中', '没有运行中的任务'],
+  working: ['正在工作', '有任务正在执行'],
+  attention: ['需要确认', '有操作等待你的确认'],
+  done: ['任务完成', '任务已经完成'],
+  offline: ['连接中断', '正在等待 DSH 恢复']
+};
+
+function applySettings(next) {
+  if (!next) return;
+  if (next.bubbleSide && ['left','right','up','down'].indexOf(next.bubbleSide) >= 0) {
+    root.setAttribute('data-bubble', next.bubbleSide);
+  }
+  if (next.scale != null) setScale(Number(next.scale));
+  if (next.opacity != null) {
+    var opacity = Math.max(0.15, Math.min(1, Number(next.opacity)));
+    if (isFinite(opacity)) root.style.setProperty('--pet-opacity', String(opacity));
+  }
+  if (next.bubble != null) setBubbleVisible(Boolean(next.bubble));
+  postHitbox();
+}
+
+function applyState(next) {
+  mode = next && next.mode ? next.mode : 'idle';
+  const copy = COPY[mode] || COPY.idle;
+  root.setAttribute('data-mode', mode);
+  title.textContent = next && next.title ? next.title : copy[0];
+  body.textContent = next && next.body ? next.body : copy[1];
+  spout = spoutInfo();
+  postHitbox();
+}
+
+function rectOf(element) {
+  const r = element.getBoundingClientRect();
+  return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) };
+}
+
+function visibleRects() {
+  const rects = [rectOf(stage)];
+  if (bubbleVisible) rects.push(rectOf(bubble));
+  if (menuOpen && menuRect) rects.push(menuRect);
+  return rects;
+}
+
+function postHitbox() {
+  try {
+    if (window.pet && typeof window.pet.hitbox === 'function') window.pet.hitbox({ rects: visibleRects(), root: rectOf(root), stage: rectOf(stage) });
+  } catch (error) {
+    post({ type: 'debug', message: 'hitbox error ' + String(error) });
+  }
+}
+
+function setBubbleVisible(value) {
+  bubbleVisible = value;
+  bubble.style.display = value ? '' : 'none';
+  updateMenuLabels();
+  postHitbox();
+}
+
+function updateMenuLabels() {
+  menuLabels.bubble = bubbleVisible ? '隐藏气泡' : '显示气泡';
+  const item = menu.querySelector('[data-action="bubble"]');
+  if (item) item.textContent = menuLabels.bubble;
+}
+
+function setScale(value) {
+  scale = Math.max(0.125, Math.min(1.1, Math.round(value * 200) / 200));
+  root.style.setProperty('--pet-scale', String(scale));
+  postHitbox();
+}
+
+function closeMenu() {
+  menuOpen = false;
+  pressedItem = null;
+  menu.style.display = 'none';
+  menuRect = null;
+  postHitbox();
+}
+
+function openMenu(x, y) {
+  menuOpen = true;
+  menu.style.display = 'flex';
+  menu.style.left = 'auto';
+  menu.style.top = 'auto';
+  menu.style.right = '0px';
+  menu.style.bottom = 'calc(100% + 8px)';
+  menuRect = rectOf(menu);
+  updateMenuLabels();
+  postHitbox();
+}
+
+function action(name) {
+  if (name === 'bubble') setBubbleVisible(!bubbleVisible);
+  else if (name === 'smaller') setScale(scale - 0.1);
+  else if (name === 'larger') setScale(scale + 0.1);
+  else if (name === 'reset') post({ type: 'park' });
+  else if (name === 'focus') post({ type: 'focus' });
+  closeMenu();
+}
+
+function pointIn(r, x, y) {
+  return r && x >= r.x && y >= r.y && x <= r.x + r.w && y <= r.y + r.h;
+}
+
+function hitPet(x, y) {
+  return pointIn(rectOf(stage), x, y) || (bubbleVisible && pointIn(rectOf(bubble), x, y));
+}
+
+function itemAt(x, y) {
+  const items = menu.querySelectorAll('button');
+  for (let i = 0; i < items.length; i++) {
+    const r = items[i].getBoundingClientRect();
+    if (x >= r.left && y >= r.top && x <= r.right && y <= r.bottom) return items[i];
+  }
+  return null;
+}
+
+window.__petState = function (state) { applyState(state); };
+window.__petSettings = function (settings) { applySettings(settings); };
+
+window.__petInput = function (kind, x, y, sx, sy, buttons, delta) {
+  if (kind === 'dbl') { post({ type: 'focus' }); return; }
+  if (kind === 'right') { return; }
+  if (menuOpen) {
+    if (kind === 'move') {
+      const hover = itemAt(x, y);
+      const items = menu.querySelectorAll('button');
+      for (let i = 0; i < items.length; i++) items[i].classList.toggle('hover', items[i] === hover);
+      return;
+    }
+    if (kind === 'down') {
+      pressedItem = itemAt(x, y);
+      if (pressedItem) { pressedItem.classList.add('pressed'); pressedItem.classList.add('hover'); }
+      else closeMenu();
+      return;
+    }
+    if (kind === 'up') {
+      const item = pressedItem || itemAt(x, y);
+      const same = item && item === pressedItem;
+      if (item) { item.classList.remove('pressed'); item.classList.remove('hover'); }
+      pressedItem = null;
+      if (same) action(item.getAttribute('data-action'));
+      else closeMenu();
+      return;
+    }
+    return;
+  }
+  if (kind === 'down' && (buttons & 1) === 1 && hitPet(x, y)) {
+    dragging = { sx: sx, sy: sy, lastX: sx, lastY: sy };
+    return;
+  }
+  if (kind === 'move' && dragging) {
+    const dx = sx - dragging.lastX;
+    const dy = sy - dragging.lastY;
+    dragging.lastX = sx;
+    dragging.lastY = sy;
+    if (dx !== 0 || dy !== 0) window.pet.drag({ dx: dx, dy: dy });
+    return;
+  }
+  if (kind === 'up' && dragging) {
+    dragging = null;
+  }
+};
+
+window.addEventListener('error', function (event) {
+  post({ type: 'debug', message: String(event.message || event.error) });
+});
+
+applyState({ mode: 'idle' });
+applySettings({ bubbleSide: 'left', scale: scale, bubble: false });
+requestAnimationFrame(draw);
+setTimeout(function () {
+  const r = document.getElementById('pet').getBoundingClientRect();
+  post({ type: 'debug', message: 'layout inner=' + window.innerWidth + 'x' + window.innerHeight + ' dpr=' + window.devicePixelRatio + ' pet=' + Math.round(r.left) + ',' + Math.round(r.top) + ',' + Math.round(r.width) + 'x' + Math.round(r.height) });
+}, 150);
+</script>
+</body>
+</html>
