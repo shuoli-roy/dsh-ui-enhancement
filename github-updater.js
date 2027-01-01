@@ -458,14 +458,17 @@ function createGithubUpdaterToolkit(React) {
     let base = source.slice(0, hashAt).replace(/^git\+/iu, '');
     const candidates = [];
     let match;
-    if ((match = /^https?:\/\/(?:[^/@]+@)?([^/]+)\/(.+?)(?:\.git)?\/?$/iu.exec(base)) !== null) {
+    // DSH's profile manifest saves `github:owner/repo#<commit>` after pnpm
+    // resolves a Git dependency, so recognize that shorthand before the
+    // scp-like `host:path` form (which would otherwise see host `github`).
+    if ((match = /^github:([^/]+)\/(.+?)(?:\.git)?\/?$/iu.exec(base)) !== null) {
+      candidates.push({ host: 'github.com', path: match[1] + '/' + match[2] });
+    } else if ((match = /^https?:\/\/(?:[^/@]+@)?([^/]+)\/(.+?)(?:\.git)?\/?$/iu.exec(base)) !== null) {
       candidates.push({ host: match[1], path: match[2] });
     } else if ((match = /^ssh:\/\/(?:[^/@]+@)?([^/]+)\/(.+?)(?:\.git)?\/?$/iu.exec(base)) !== null) {
       candidates.push({ host: match[1], path: match[2] });
     } else if ((match = /^(?:[^@/]+@)?([^:]+):(.+?)(?:\.git)?\/?$/u.exec(base)) !== null) {
       candidates.push({ host: match[1], path: match[2] });
-    } else if ((match = /^github:([^/]+)\/(.+?)(?:\.git)?\/?$/iu.exec(base)) !== null) {
-      candidates.push({ host: 'github.com', path: match[1] + '/' + match[2] });
     }
     for (const candidate of candidates) {
       if (candidate.host.toLowerCase() !== 'github.com') continue;
