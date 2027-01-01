@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "DSH UI Enhancement",
+    "description": "Öffne links in der Seitenleiste Plugins, wähle DSH UI Enhancement und öffne den Settings-Tab. Sieh dir VS-Code-, JetBrains- und Zed-Themes in der Vorschau an, importiere und wende sie an; passe das Desktop-Pet, sein immer sichtbares Windows-Begleitfenster und die Töne an. Die integrierte Wal-Tinte und -Dekoration der Startseite sind enthalten. Die Plugin-Seite bietet außerdem WSL-Dateilinks: Unter Windows Desktop sind sie standardmäßig aktiv, nutzen standardmäßig Ubuntu und lassen sich dort umschalten oder ändern; sie ordnen absolute Linux-Pfade aus WSL-Sitzungen zu, damit Windows diese Dateien in der Vorschau öffnen kann. WSL-Dateilinks betreffen nur WSL-Sitzungen und nur Vorschau/Öffnen von Dateien; sie sind keine Sicherheits-Sandbox. Die Plugin-Seite bietet „Erneut prüfen“ und bei einer Installation aus Git mit einem vollständigen 40-stelligen Commit „Auf vX aktualisieren“; tgz- oder Release-Kopien zeigen einen Hinweis auf manuelle Aktualisierung und müssen über Releases aktualisiert werden. Vorhandene Theme-, Pet- und Toneinstellungen bleiben erhalten.",
+    "detail": "docs/DETAIL.de.md"
+  }
+}

@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "DSH UI Enhancement",
-    "description": "在“设置 → 插件设置”中分别管理界面增强以及已启用的 DSH-Codex Relay 和 Connect。高级调试位于 Relay 设置页。可预览和应用 VS Code、JetBrains 或 Zed 主题，设置桌面宠物与提示音。独立置顶宠物窗口仅支持 Windows。"
+    "description": "在左侧 Plugins 中选择 DSH UI Enhancement 并打开其 Settings 标签页。可预览、导入并应用 VS Code、JetBrains 和 Zed 主题；设置桌面宠物、其 Windows 置顶伴侣窗口与提示音。内置首页鲸鱼墨色与装饰也已包含。插件页还提供 WSL 文件链接开关：在 Windows Desktop 上默认开启、默认发行版为 Ubuntu，可在此切换或修改发行版，让 WSL 会话中的 Linux 绝对路径文件链接在 Windows 上预览和打开。WSL 文件链接只影响 WSL 会话且只作用于文件预览/打开，不是安全沙箱。插件页提供“重新检查”，并在插件以固定完整 40 位提交的 Git 地址安装时提供“更新到 vX”按钮；以 tgz 或 Release 下载安装的副本会显示手动更新提示，需从 Releases 下载新版。已有主题、宠物和提示音偏好会保留。",
+    "detail": "docs/DETAIL.zh.md"
   }
 }

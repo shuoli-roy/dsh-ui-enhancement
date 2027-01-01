@@ -2213,103 +2213,6 @@ const PET_SOUND_LIBRARY = [
 
     const NS = 'vscode-themes';
 
-    // Keep the real sections (including their injected controllers, locale and
-    // close action) addressable. Only the three owners below belong here.
-    const HUB_ID = 'ui-enhancement.plugin-settings';
-    const RELAY_ID = 'relay-codex-host';
-    const DEBUG_ID = 'relay-codex-advanced-debug';
-    const PLUGIN_PAGES = [
-      { id: RELAY_ID, module: 'dsh-codex-relay-roy', icon: 'relay', hint: 'hub.relay', title: 'DSH-Codex Relay' },
-      { id: 'dsh-codex-connect-roy', module: 'dsh-codex-connect-roy', icon: 'connect', hint: 'hub.connect', title: 'DSH-Codex Connect' },
-      { id: 'ui-enhancement', module: 'dsh-ui-enhancement', icon: 'studio', hint: 'hub.studio', title: 'DSH UI Enhancement' },
-    ];
-
-    // The settings shell in 0.4.0-rc.1 lists *every* settings.section. There
-    // is no visibility option. This one rule lives with our outlet, matches
-    // only our own markers in the same navigation, and never hides an active
-    // link. A missing icon/unsupported layout therefore leaves usable rows.
-    const HUB_NAV_CSS = 'nav:has([data-due-nav="hub"]) button:has([data-due-nav="member"]){display:none}';
-    const HUB_CSS = `
-      .due-hub{min-width:0;padding-block:8px;color:var(--dsw-alias-label-primary);container:due-hub / inline-size;}
-      .due-hub-title{font:inherit;font-size:18px;font-weight:500;line-height:28px;margin:0 0 20px;}
-      .due-hub-list{list-style:none;margin:0;padding:0 12px;min-width:0;border:1px solid var(--dsw-alias-border-l1);border-radius:16px;background:var(--dsw-alias-bg-layer-1);}
-      .due-hub-item{margin:0;padding:4px 0;}
-      .due-hub-item+.due-hub-item{border-top:1px solid var(--dsw-alias-border-l1);}
-      .due-hub-row,.due-hub-back{appearance:none;cursor:pointer;font:inherit;color:inherit;box-sizing:border-box;text-align:start;background:transparent;border:none;border-radius:10px;}
-      .due-hub-row{display:grid;width:100%;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;min-height:64px;padding:10px 4px;}
-      .due-hub-symbol{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;color:var(--dsw-alias-brand-primary);background:color-mix(in srgb,var(--dsw-alias-brand-primary) 10%,transparent);}
-      .due-hub-name,.due-hub-caption{display:block;overflow-wrap:anywhere;}
-      .due-hub-name{font-size:14px;font-weight:500;line-height:22px;}
-      .due-hub-caption,.due-hub-status{font-size:13px;line-height:20px;color:var(--dsw-alias-label-secondary);}
-      .due-hub-arrow{display:flex;color:var(--dsw-alias-label-secondary);}
-      .due-hub-bar{position:sticky;top:0;z-index:1;display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:4px 8px;margin-block-end:8px;padding-block:4px;background:var(--dsw-alias-bg-layer-2);}
-      .due-hub-back{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:5px 8px;font-size:13px;line-height:20px;}
-      .due-hub-debug{border:1px solid var(--dsw-alias-border-l2);}
-      .due-hub-row:focus-visible,.due-hub-back:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px;}
-      .due-hub-row:active,.due-hub-back:active{background:var(--dsw-alias-border-l1);}
-      .due-hub-arrow:dir(rtl),.due-hub-back:dir(rtl)>svg{transform:scaleX(-1);}
-      @media(hover:hover){.due-hub-row:hover,.due-hub-back:hover{background:color-mix(in srgb,var(--dsw-alias-label-primary) 5%,transparent);}}
-      @media(pointer:coarse){.due-hub-back{min-height:44px;}}
-      @container due-hub (max-width:340px){.due-hub-list{padding-inline:8px;}.due-hub-row{gap:8px;}.due-hub-symbol{width:28px;height:28px;}}
-    `;
-
-    // Original 16-unit line glyphs, sized and colored by the shell. The
-    // detached tile distinguishes the group from the default settings gear.
-    function SettingsGlyph({ icon, size = 16, active, marker }) {
-      const paths = {
-        relay: 'M2 5h11l-3-3m4 9H3l3 3',
-        debug: 'M1.5 8h3l2-5 3 10 2-5h3',
-        connect: 'M6 9.9 10 6M5.4 6.6 3 9a2.83 2.83 0 0 0 4 4l2.4-2.4m-2.8-5L9 3a2.83 2.83 0 0 1 4 4l-2.4 2.4',
-        studio: 'M2 4h2m3.6 0H14M2 12h6.4m3.6 0h2M7.6 4a1.8 1.8 0 1 1-3.6 0 1.8 1.8 0 1 1 3.6 0ZM12 12a1.8 1.8 0 1 1-3.6 0 1.8 1.8 0 1 1 3.6 0Z',
-        next: 'M6 3.5 10.5 8 6 12.5',
-        back: 'M7 3 2 8l5 5M2 8h12',
-      };
-      return h('svg', {
-        width: size, height: size, viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor',
-        strokeWidth: active ? 1.5 : 1.3, strokeLinecap: 'round', strokeLinejoin: 'round',
-        'aria-hidden': true, focusable: 'false', 'data-due-nav': marker,
-      }, icon === 'hub' ? h(React.Fragment, null,
-        h('rect', { x: 1.8, y: 2, width: 4.8, height: 4.8, rx: 1 }),
-        h('rect', { x: 1.8, y: 9.4, width: 4.8, height: 4.8, rx: 1 }),
-        h('rect', { x: 9.2, y: 9.4, width: 4.8, height: 4.8, rx: 1 }),
-        h('rect', { x: 9.55, y: 2, width: 4.3, height: 4.3, rx: 0.9, transform: 'rotate(45 11.7 4.15)' }),
-      ) : h('path', { d: paths[icon] }));
-    }
-
-    // Match the host's cached slot + locale projection. No subscription is
-    // held beyond the last mounted consumer; no plugin settings are read here.
-    function pluginPageSource({ slots, locale }) {
-      let version = -1, revision = -1, pages = [];
-      return {
-        getSnapshot() {
-          const next = slots.getVersion('settings.section');
-          const language = locale.getSnapshot().revision;
-          if (version !== next || revision !== language) {
-            const entries = slots.entriesOfSlot('settings.section');
-            // A shadowed or retired group is not an accessible destination.
-            const available = entries.some((entry) => entry.options.id === HUB_ID && entry.module === 'dsh-ui-enhancement');
-            pages = !available ? [] : PLUGIN_PAGES.flatMap((page) => {
-              const entry = entries.find((row) => row.options.id === page.id);
-              if (!entry || entry.module !== page.module) return [];
-              const label = entry.options.label;
-              // Never infer membership from the localized label "Advanced".
-              const debugging = page.id === RELAY_ID && entries.some((row) =>
-                row.options.id === DEBUG_ID && row.module === page.module);
-              return [{ ...page, debugging, title: (typeof label === 'function' ? label() : label) || page.title }];
-            });
-            version = next;
-            revision = language;
-          }
-          return pages;
-        },
-        subscribe(notify) {
-          const offSlots = slots.subscribe('settings.section', notify);
-          const offLocale = locale.subscribe(notify);
-          return () => { offSlots(); offLocale(); };
-        },
-      };
-    }
-
     function movePluginFocus(event, buttons, index, horizontal = false) {
       if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey || event.defaultPrevented) return;
       const last = buttons.length - 1;
@@ -2322,178 +2225,1644 @@ const PET_SOUND_LIBRARY = [
       return next;
     }
 
-    function PluginSettings({ pages, initialId, renderFactorySlot, close, t }) {
-      const [selection, select] = React.useState(initialId);
-      const [unavailable, setUnavailable] = React.useState(false);
-      const [retainRelay, setRetainRelay] = React.useState(false);
-      const selected = pages.find((page) => page.id === (selection === DEBUG_ID ? RELAY_ID : selection));
-      const debugging = selection === DEBUG_ID && !!selected?.debugging;
-      const buttons = React.useRef(new Map());
-      const back = React.useRef(null);
-      const debugLink = React.useRef(null);
-      const previous = React.useRef(initialId);
-      const prefix = React.useId();
-      const navigate = (id) => { setUnavailable(false); setRetainRelay(id === DEBUG_ID); select(id); };
-      const renderPage = (id) => renderFactorySlot('settings.section.view', { id, close }, {
-        fallback: h('p', { role: 'status', className: 'due-hub-status' }, t('hub.unavailable')),
-      });
+    // Inlined shared helpers for the GitHub updater and the WSL file-link
+    // fix. Generated by tools/inline-helpers.cjs from github-updater.js and
+    // wsl-file-links.js; edit those files and rerun the script instead of
+    // editing the generated region between the markers.
+    // <<< BEGIN INLINED HELPERS (generated; do not edit) >>>
+/*
+ * Shared GitHub-release updater for the four shuoli-roy DSH plugins.
+ *
+ * The browser checks the repository's published Git tags, chooses a newer
+ * semantic version, and hands DSH's own plugin manager a Git spec pinned to
+ * the tag's full commit. The manager performs its native remove -> install ->
+ * restore-on-failure flow; this module never deletes or copies package files.
+ *
+ * Adapted from the update-state classification and version comparison ideas
+ * in DS Harness Remote 0.7.0 (MIT, Copyright (c) liguobao), see NOTICE.
+ * This file has no imports: pass React into createGithubUpdaterToolkit().
+ */
+function createGithubUpdaterToolkit(React) {
+  'use strict';
 
-      // Leave Settings' opening focus, Tab order and Escape handler alone.
-      // Only move focus between our own controls on a drill-in or a return.
-      React.useLayoutEffect(() => {
-        if (selection && (!selected || (selection === DEBUG_ID && !debugging))) {
-          setUnavailable(true);
-          select(selected?.id || null);
-          return;
-        }
-        if (selected) {
-          const restoreLink = previous.current === DEBUG_ID && selection === RELAY_ID;
-          (restoreLink && debugLink.current ? debugLink.current : back.current)?.focus();
-          previous.current = selection;
-        } else {
-          if (previous.current) {
-            const id = previous.current === DEBUG_ID ? RELAY_ID : previous.current;
-            (buttons.current.get(id) || buttons.current.values().next().value)?.focus();
-            previous.current = null;
-          }
-        }
-      }, [selection, selected?.id, debugging]);
+  const OWNER = 'shuoli-roy';
+  const CACHE_TTL = 60 * 60 * 1000;
+  const CHECK_TIMEOUT_MS = 12000;
+  const VERSION_RE = /^v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/;
+  const COMMIT_RE = /^[0-9a-f]{40}$/i;
+  const REPO_RE = /^[A-Za-z0-9_.-]+$/;
+  const STEP_ORDER = ['checking', 'removing', 'installing', 'restoring'];
 
-      const title = debugging ? t('hub.debug') : selected?.title || t('hub.title');
-      return h('section', { className: 'due-hub', 'aria-label': title },
-        h('style', null, HUB_CSS),
-        unavailable || !pages.length ? h('p', { role: 'status', className: 'due-hub-status' }, t('hub.unavailable')) : null,
-        selected ? h(React.Fragment, null,
-          h('div', { className: 'due-hub-bar' },
-            h('button', { type: 'button', className: 'due-hub-back', ref: back, onClick: () => navigate(debugging ? RELAY_ID : null) },
-              h(SettingsGlyph, { icon: 'back' }), debugging ? t('hub.backRelay') : t('hub.back')),
-            selected.debugging && !debugging ? h('button', {
-              type: 'button', className: 'due-hub-back due-hub-debug', ref: debugLink, onClick: () => navigate(DEBUG_ID),
-            }, t('hub.debug'), h('span', { className: 'due-hub-arrow' }, h(SettingsGlyph, { icon: 'next' }))) : null),
-          // Relay begins with a tab strip. Connect and the studio bring their own headings.
-          selected.id === RELAY_ID ? h('h2', { className: 'due-hub-title' }, title) : null,
-          // Preserve an already open Relay editor and its drafts. A direct
-          // debug link loads only the debug section, never a hidden editor.
-          !debugging || retainRelay ? h('div', { key: selected.id, hidden: debugging, inert: debugging }, renderPage(selected.id)) : null,
-          debugging ? h('div', { key: DEBUG_ID }, renderPage(DEBUG_ID)) : null,
-        ) : h(React.Fragment, null,
-          h('h2', { className: 'due-hub-title' }, t('hub.title')),
-          !pages.length ? null : h('ul', { className: 'due-hub-list' }, pages.map((page, index) => {
-            const nameId = prefix + '-' + page.id;
-            return h('li', { key: page.id, className: 'due-hub-item' },
-              h('button', {
-                type: 'button', className: 'due-hub-row', 'aria-labelledby': nameId, 'aria-describedby': nameId + '-hint',
-                ref: (node) => { if (node) buttons.current.set(page.id, node); else buttons.current.delete(page.id); },
-                onClick: () => navigate(page.id),
-                onKeyDown: (event) => movePluginFocus(event, pages.map(({ id }) => buttons.current.get(id)), index),
-              },
-                h('span', { className: 'due-hub-symbol' }, h(SettingsGlyph, { icon: page.icon, size: 20 })),
-                h('span', null,
-                  h('span', { className: 'due-hub-name', id: nameId }, page.title),
-                  h('span', { className: 'due-hub-caption', id: nameId + '-hint' }, t(page.hint))),
-                h('span', { className: 'due-hub-arrow' }, h(SettingsGlyph, { icon: 'next' })),
-              ));
-          })),
-        ));
+  const STRINGS = {
+    en: {
+      panelTitle: 'Plugin updates',
+      subtitle: 'Update through DSH’s plugin manager from this repository’s newest GitHub tag.',
+      checking: 'Checking for updates…',
+      checkAgain: 'Check again',
+      upToDate: 'Up to date · v{version}',
+      available: 'Update available · v{version}',
+      current: 'Current version',
+      latest: 'Latest release',
+      updateTo: 'Update to v{version}',
+      updating: 'Updating to v{version}…',
+      note: 'DSH briefly disables this plugin, installs the selected release, and restores the previous version if installation fails.',
+      updated: 'Updated to v{version}.',
+      restart: 'Installed v{version}. Restart DSH to finish.',
+      releases: 'Release downloads',
+      manual: 'One-click updates require a copy installed from a full GitHub commit. This copy was installed another way; use the release downloads or the repository instructions.',
+      notInstalled: 'DSH does not list this plugin as an installed profile bundle.',
+      notUpdatable: 'This Git installation is not from the expected repository, so one-click updates are unavailable.',
+      network: 'Could not reach GitHub to check for updates.',
+      rateLimit: 'GitHub’s public API rate limit was reached. Try again later or use the release downloads.',
+      forbidden: 'GitHub refused the update check.',
+      repoNotFound: 'The GitHub repository could not be found.',
+      noTags: 'No suitable release tag was found for this repository.',
+      invalid: 'GitHub returned an unreadable or invalid response.',
+      stale: 'Showing the last saved check because GitHub could not be reached.',
+      checkFailed: 'Could not check for updates.',
+      updateFailed: 'The update did not complete.',
+      restored: 'The previous version was kept or restored.',
+      broken: 'The update failed and the previous version could not be restored. Reinstall from a release.',
+      unknown: 'The update result could not be read. Reopen this plugin page to check the installed version.',
+      refused: 'DSH refused the update before changing anything.',
+      removeFailed: 'DSH could not remove the installed version.',
+      restoreFailed: 'Restoring the previous version failed.',
+      detail: 'Details: {detail}',
+      step_checking: 'Checking the target…',
+      step_removing: 'Removing the installed version…',
+      step_installing: 'Installing v{version}…',
+      step_restoring: 'Restoring the previous version…',
+      loadFailed: 'Could not read the installed plugin list.',
+      availableManual: 'A newer release exists, but this installation must be updated manually.',
+    },
+    zh: {
+      panelTitle: '插件更新',
+      subtitle: '通过 DSH 插件管理器，从本仓库最新的 GitHub 标签更新。',
+      checking: '正在检查更新…',
+      checkAgain: '重新检查',
+      upToDate: '已是最新 · v{version}',
+      available: '有可用更新 · v{version}',
+      current: '当前版本',
+      latest: '最新发布',
+      updateTo: '更新到 v{version}',
+      updating: '正在更新到 v{version}…',
+      note: 'DSH 会短暂停用此插件、安装所选发布，并在安装失败时恢复旧版本。',
+      updated: '已更新到 v{version}。',
+      restart: '已安装 v{version}。请重启 DSH 完成更新。',
+      releases: '发布下载',
+      manual: '一键更新要求插件通过完整的 GitHub 提交安装。当前副本使用了其他安装方式，请使用发布下载或仓库安装说明。',
+      notInstalled: 'DSH 未将此插件列为已安装的配置包。',
+      notUpdatable: '这个 Git 安装并非来自预期的仓库，无法一键更新。',
+      network: '无法连接 GitHub 检查更新。',
+      rateLimit: '已达到 GitHub 公共 API 速率限制，请稍后再试或使用发布下载。',
+      forbidden: 'GitHub 拒绝了更新检查。',
+      repoNotFound: '找不到 GitHub 仓库。',
+      noTags: '此仓库中没有找到合适的发布标签。',
+      invalid: 'GitHub 返回了无法读取或无效的响应。',
+      stale: '无法连接 GitHub，正在显示上次保存的检查结果。',
+      checkFailed: '无法检查更新。',
+      updateFailed: '更新未完成。',
+      restored: '已保留或恢复之前的版本。',
+      broken: '更新失败，且无法恢复之前的版本。请从发布包重新安装。',
+      unknown: '无法读取更新结果。请重新打开此插件页检查已安装版本。',
+      refused: 'DSH 在做出任何修改前拒绝了更新。',
+      removeFailed: 'DSH 无法移除已安装的版本。',
+      restoreFailed: '恢复之前的版本失败。',
+      detail: '详情：{detail}',
+      step_checking: '正在检查目标…',
+      step_removing: '正在移除已安装版本…',
+      step_installing: '正在安装 v{version}…',
+      step_restoring: '正在恢复之前的版本…',
+      loadFailed: '无法读取已安装插件列表。',
+      availableManual: '存在较新的发布，但此安装需要手动更新。',
+    },
+    ja: {
+      panelTitle: 'プラグインの更新',
+      subtitle: 'DSH のプラグインマネージャーを使い、このリポジトリの最新 GitHub タグから更新します。',
+      checking: '更新を確認しています…',
+      checkAgain: '再確認',
+      upToDate: '最新です · v{version}',
+      available: '更新があります · v{version}',
+      current: '現在のバージョン',
+      latest: '最新リリース',
+      updateTo: 'v{version} に更新',
+      updating: 'v{version} に更新しています…',
+      note: 'DSH はこのプラグインを一時的に無効にし、選択したリリースをインストールします。失敗した場合は以前のバージョンを復元します。',
+      updated: 'v{version} に更新しました。',
+      restart: 'v{version} をインストールしました。完了するには DSH を再起動してください。',
+      releases: 'リリースをダウンロード',
+      manual: 'ワンクリック更新には、完全な GitHub コミットからインストールされたコピーが必要です。このコピーは別の方法でインストールされています。リリースまたはリポジトリの手順を使用してください。',
+      notInstalled: 'DSH はこのプラグインをインストール済みプロファイルバンドルとして一覧に表示していません。',
+      notUpdatable: 'この Git インストールは想定されたリポジトリ由来ではないため、ワンクリック更新は利用できません。',
+      network: 'GitHub に接続して更新を確認できませんでした。',
+      rateLimit: 'GitHub のパブリック API のレート制限に達しました。後でもう一度試すか、リリースをダウンロードしてください。',
+      forbidden: 'GitHub が更新確認を拒否しました。',
+      repoNotFound: 'GitHub リポジトリが見つかりません。',
+      noTags: 'このリポジトリに適切なリリースタグが見つかりません。',
+      invalid: 'GitHub から読み取れない、または無効な応答が返りました。',
+      stale: 'GitHub に接続できないため、最後に保存した確認結果を表示しています。',
+      checkFailed: '更新を確認できませんでした。',
+      updateFailed: '更新が完了しませんでした。',
+      restored: '以前のバージョンが保持または復元されました。',
+      broken: '更新に失敗し、以前のバージョンも復元できませんでした。リリースから再インストールしてください。',
+      unknown: '更新結果を読み取れませんでした。このプラグインページを開き直してインストール済みバージョンを確認してください。',
+      refused: 'DSH は変更前に更新を拒否しました。',
+      removeFailed: 'DSH はインストール済みバージョンを削除できませんでした。',
+      restoreFailed: '以前のバージョンの復元に失敗しました。',
+      detail: '詳細: {detail}',
+      step_checking: '対象を確認しています…',
+      step_removing: 'インストール済みバージョンを削除しています…',
+      step_installing: 'v{version} をインストールしています…',
+      step_restoring: '以前のバージョンを復元しています…',
+      loadFailed: 'インストール済みプラグイン一覧を読み取れませんでした。',
+      availableManual: '新しいリリースがありますが、このインストールは手動で更新する必要があります。',
+    },
+    de: {
+      panelTitle: 'Plugin-Updates',
+      subtitle: 'Über den DSH-Plugin-Manager aus dem neuesten GitHub-Tag dieses Repositorys aktualisieren.',
+      checking: 'Suche nach Updates…',
+      checkAgain: 'Erneut prüfen',
+      upToDate: 'Aktuell · v{version}',
+      available: 'Update verfügbar · v{version}',
+      current: 'Aktuelle Version',
+      latest: 'Neueste Veröffentlichung',
+      updateTo: 'Auf v{version} aktualisieren',
+      updating: 'Aktualisiere auf v{version}…',
+      note: 'DSH deaktiviert dieses Plugin kurz, installiert die gewählte Veröffentlichung und stellt bei einem Fehler die vorherige Version wieder her.',
+      updated: 'Auf v{version} aktualisiert.',
+      restart: 'v{version} installiert. DSH neu starten, um abzuschließen.',
+      releases: 'Releases herunterladen',
+      manual: 'Ein-Klick-Updates erfordern eine Installation aus einem vollständigen GitHub-Commit. Diese Kopie wurde anders installiert; nutze die Release-Downloads oder die Repository-Anleitung.',
+      notInstalled: 'DSH führt dieses Plugin nicht als installiertes Profil-Bundle auf.',
+      notUpdatable: 'Diese Git-Installation stammt nicht aus dem erwarteten Repository; Ein-Klick-Updates sind daher nicht verfügbar.',
+      network: 'GitHub konnte zur Update-Prüfung nicht erreicht werden.',
+      rateLimit: 'Das öffentliche GitHub-API-Limit wurde erreicht. Versuche es später erneut oder nutze die Release-Downloads.',
+      forbidden: 'GitHub hat die Update-Prüfung abgelehnt.',
+      repoNotFound: 'Das GitHub-Repository wurde nicht gefunden.',
+      noTags: 'Für dieses Repository wurde kein geeigneter Release-Tag gefunden.',
+      invalid: 'GitHub lieferte eine unlesbare oder ungültige Antwort.',
+      stale: 'Letzte gespeicherte Prüfung wird angezeigt, weil GitHub nicht erreichbar war.',
+      checkFailed: 'Updates konnten nicht geprüft werden.',
+      updateFailed: 'Das Update wurde nicht abgeschlossen.',
+      restored: 'Die vorherige Version wurde beibehalten oder wiederhergestellt.',
+      broken: 'Das Update ist fehlgeschlagen und die vorherige Version konnte nicht wiederhergestellt werden. Neu aus einem Release installieren.',
+      unknown: 'Das Update-Ergebnis konnte nicht gelesen werden. Öffne diese Plugin-Seite erneut, um die installierte Version zu prüfen.',
+      refused: 'DSH hat das Update vor jeder Änderung abgelehnt.',
+      removeFailed: 'DSH konnte die installierte Version nicht entfernen.',
+      restoreFailed: 'Die Wiederherstellung der vorherigen Version ist fehlgeschlagen.',
+      detail: 'Details: {detail}',
+      step_checking: 'Ziel wird geprüft…',
+      step_removing: 'Installierte Version wird entfernt…',
+      step_installing: 'v{version} wird installiert…',
+      step_restoring: 'Vorherige Version wird wiederhergestellt…',
+      loadFailed: 'Die installierte Plugin-Liste konnte nicht gelesen werden.',
+      availableManual: 'Eine neuere Veröffentlichung existiert, aber diese Installation muss manuell aktualisiert werden.',
+    },
+    es: {
+      panelTitle: 'Actualizaciones del complemento',
+      subtitle: 'Actualiza mediante el gestor de complementos de DSH desde la etiqueta de GitHub más reciente de este repositorio.',
+      checking: 'Buscando actualizaciones…',
+      checkAgain: 'Volver a comprobar',
+      upToDate: 'Actualizado · v{version}',
+      available: 'Actualización disponible · v{version}',
+      current: 'Versión actual',
+      latest: 'Última versión',
+      updateTo: 'Actualizar a v{version}',
+      updating: 'Actualizando a v{version}…',
+      note: 'DSH desactiva brevemente este complemento, instala la versión seleccionada y restaura la versión anterior si falla la instalación.',
+      updated: 'Actualizado a v{version}.',
+      restart: 'v{version} instalada. Reinicia DSH para terminar.',
+      releases: 'Descargar versiones',
+      manual: 'La actualización en un clic requiere una copia instalada desde un commit completo de GitHub. Esta copia se instaló de otra forma; usa las descargas de versiones o las instrucciones del repositorio.',
+      notInstalled: 'DSH no muestra este complemento como un paquete de perfil instalado.',
+      notUpdatable: 'Esta instalación de Git no procede del repositorio esperado, por lo que no está disponible la actualización en un clic.',
+      network: 'No se pudo conectar con GitHub para comprobar actualizaciones.',
+      rateLimit: 'Se alcanzó el límite de la API pública de GitHub. Inténtalo más tarde o usa las descargas de versiones.',
+      forbidden: 'GitHub rechazó la comprobación de actualizaciones.',
+      repoNotFound: 'No se encontró el repositorio de GitHub.',
+      noTags: 'No se encontró una etiqueta de versión adecuada en este repositorio.',
+      invalid: 'GitHub devolvió una respuesta ilegible o no válida.',
+      stale: 'Se muestra la última comprobación guardada porque no se pudo conectar con GitHub.',
+      checkFailed: 'No se pudieron comprobar las actualizaciones.',
+      updateFailed: 'La actualización no se completó.',
+      restored: 'Se conservó o restauró la versión anterior.',
+      broken: 'La actualización falló y no se pudo restaurar la versión anterior. Vuelve a instalar desde una versión publicada.',
+      unknown: 'No se pudo leer el resultado de la actualización. Vuelve a abrir esta página del complemento para comprobar la versión instalada.',
+      refused: 'DSH rechazó la actualización antes de realizar cambios.',
+      removeFailed: 'DSH no pudo eliminar la versión instalada.',
+      restoreFailed: 'No se pudo restaurar la versión anterior.',
+      detail: 'Detalles: {detail}',
+      step_checking: 'Comprobando el destino…',
+      step_removing: 'Eliminando la versión instalada…',
+      step_installing: 'Instalando v{version}…',
+      step_restoring: 'Restaurando la versión anterior…',
+      loadFailed: 'No se pudo leer la lista de complementos instalados.',
+      availableManual: 'Hay una versión más reciente, pero esta instalación debe actualizarse manualmente.',
+    },
+    fr: {
+      panelTitle: 'Mises à jour du plugin',
+      subtitle: 'Mettez à jour via le gestionnaire de plugins DSH depuis le dernier tag GitHub de ce dépôt.',
+      checking: 'Recherche de mises à jour…',
+      checkAgain: 'Vérifier à nouveau',
+      upToDate: 'À jour · v{version}',
+      available: 'Mise à jour disponible · v{version}',
+      current: 'Version actuelle',
+      latest: 'Dernière version',
+      updateTo: 'Mettre à jour vers v{version}',
+      updating: 'Mise à jour vers v{version}…',
+      note: 'DSH désactive brièvement ce plugin, installe la version choisie et restaure la version précédente en cas d’échec.',
+      updated: 'Mis à jour vers v{version}.',
+      restart: 'v{version} installée. Redémarrez DSH pour terminer.',
+      releases: 'Téléchargements des versions',
+      manual: 'La mise à jour en un clic exige une copie installée depuis un commit GitHub complet. Cette copie a été installée autrement ; utilisez les téléchargements ou les instructions du dépôt.',
+      notInstalled: 'DSH ne répertorie pas ce plugin comme un bundle de profil installé.',
+      notUpdatable: 'Cette installation Git ne provient pas du dépôt attendu ; la mise à jour en un clic est indisponible.',
+      network: 'Impossible de joindre GitHub pour vérifier les mises à jour.',
+      rateLimit: 'La limite de l’API publique GitHub est atteinte. Réessayez plus tard ou utilisez les téléchargements.',
+      forbidden: 'GitHub a refusé la vérification des mises à jour.',
+      repoNotFound: 'Le dépôt GitHub est introuvable.',
+      noTags: 'Aucun tag de version approprié n’a été trouvé dans ce dépôt.',
+      invalid: 'GitHub a renvoyé une réponse illisible ou invalide.',
+      stale: 'Affichage de la dernière vérification enregistrée, GitHub étant injoignable.',
+      checkFailed: 'Impossible de vérifier les mises à jour.',
+      updateFailed: 'La mise à jour ne s’est pas terminée.',
+      restored: 'La version précédente a été conservée ou restaurée.',
+      broken: 'La mise à jour a échoué et la version précédente n’a pas pu être restaurée. Réinstallez depuis une version publiée.',
+      unknown: 'Le résultat de la mise à jour est illisible. Rouvrez cette page du plugin pour vérifier la version installée.',
+      refused: 'DSH a refusé la mise à jour avant toute modification.',
+      removeFailed: 'DSH n’a pas pu supprimer la version installée.',
+      restoreFailed: 'La restauration de la version précédente a échoué.',
+      detail: 'Détails : {detail}',
+      step_checking: 'Vérification de la cible…',
+      step_removing: 'Suppression de la version installée…',
+      step_installing: 'Installation de v{version}…',
+      step_restoring: 'Restauration de la version précédente…',
+      loadFailed: 'Impossible de lire la liste des plugins installés.',
+      availableManual: 'Une version plus récente existe, mais cette installation doit être mise à jour manuellement.',
+    },
+    pt: {
+      panelTitle: 'Atualizações do plug-in',
+      subtitle: 'Atualize pelo gerenciador de plugins do DSH a partir da tag GitHub mais recente deste repositório.',
+      checking: 'Verificando atualizações…',
+      checkAgain: 'Verificar novamente',
+      upToDate: 'Atualizado · v{version}',
+      available: 'Atualização disponível · v{version}',
+      current: 'Versão atual',
+      latest: 'Última versão',
+      updateTo: 'Atualizar para v{version}',
+      updating: 'Atualizando para v{version}…',
+      note: 'O DSH desativa brevemente este plug-in, instala a versão selecionada e restaura a versão anterior se a instalação falhar.',
+      updated: 'Atualizado para v{version}.',
+      restart: 'v{version} instalada. Reinicie o DSH para concluir.',
+      releases: 'Baixar versões',
+      manual: 'A atualização com um clique exige uma cópia instalada a partir de um commit completo do GitHub. Esta cópia foi instalada de outra forma; use os downloads ou as instruções do repositório.',
+      notInstalled: 'O DSH não lista este plug-in como um pacote de perfil instalado.',
+      notUpdatable: 'Esta instalação Git não é do repositório esperado, portanto a atualização com um clique não está disponível.',
+      network: 'Não foi possível acessar o GitHub para verificar atualizações.',
+      rateLimit: 'O limite da API pública do GitHub foi atingido. Tente novamente mais tarde ou use os downloads das versões.',
+      forbidden: 'O GitHub recusou a verificação de atualizações.',
+      repoNotFound: 'O repositório GitHub não foi encontrado.',
+      noTags: 'Não foi encontrada uma tag de versão adequada neste repositório.',
+      invalid: 'O GitHub retornou uma resposta ilegível ou inválida.',
+      stale: 'Mostrando a última verificação salva porque o GitHub não pôde ser acessado.',
+      checkFailed: 'Não foi possível verificar atualizações.',
+      updateFailed: 'A atualização não foi concluída.',
+      restored: 'A versão anterior foi mantida ou restaurada.',
+      broken: 'A atualização falhou e a versão anterior não pôde ser restaurada. Reinstale a partir de uma versão publicada.',
+      unknown: 'Não foi possível ler o resultado da atualização. Reabra esta página do plug-in para verificar a versão instalada.',
+      refused: 'O DSH recusou a atualização antes de fazer qualquer alteração.',
+      removeFailed: 'O DSH não conseguiu remover a versão instalada.',
+      restoreFailed: 'Não foi possível restaurar a versão anterior.',
+      detail: 'Detalhes: {detail}',
+      step_checking: 'Verificando o destino…',
+      step_removing: 'Removendo a versão instalada…',
+      step_installing: 'Instalando v{version}…',
+      step_restoring: 'Restaurando a versão anterior…',
+      loadFailed: 'Não foi possível ler a lista de plugins instalados.',
+      availableManual: 'Existe uma versão mais recente, mas esta instalação precisa ser atualizada manualmente.',
+    },
+    ru: {
+      panelTitle: 'Обновления плагина',
+      subtitle: 'Обновление через менеджер плагинов DSH из последнего тега GitHub этого репозитория.',
+      checking: 'Проверка обновлений…',
+      checkAgain: 'Проверить снова',
+      upToDate: 'Актуальная версия · v{version}',
+      available: 'Доступно обновление · v{version}',
+      current: 'Текущая версия',
+      latest: 'Последний выпуск',
+      updateTo: 'Обновить до v{version}',
+      updating: 'Обновление до v{version}…',
+      note: 'DSH ненадолго отключает плагин, устанавливает выбранный выпуск и восстанавливает предыдущую версию, если установка не удалась.',
+      updated: 'Обновлено до v{version}.',
+      restart: 'Установлена версия v{version}. Перезапустите DSH, чтобы завершить обновление.',
+      releases: 'Скачать выпуски',
+      manual: 'Для обновления в один клик требуется копия, установленная из полного коммита GitHub. Эта копия установлена иначе; используйте загрузки выпусков или инструкции репозитория.',
+      notInstalled: 'DSH не показывает этот плагин как установленный пакет профиля.',
+      notUpdatable: 'Эта Git-установка не относится к ожидаемому репозиторию, поэтому обновление в один клик недоступно.',
+      network: 'Не удалось связаться с GitHub для проверки обновлений.',
+      rateLimit: 'Достигнут лимит публичного API GitHub. Повторите позже или скачайте выпуск вручную.',
+      forbidden: 'GitHub отклонил проверку обновлений.',
+      repoNotFound: 'Репозиторий GitHub не найден.',
+      noTags: 'В репозитории не найден подходящий тег выпуска.',
+      invalid: 'GitHub вернул нечитаемый или недопустимый ответ.',
+      stale: 'Показан последний сохранённый результат проверки, так как GitHub недоступен.',
+      checkFailed: 'Не удалось проверить обновления.',
+      updateFailed: 'Обновление не завершено.',
+      restored: 'Предыдущая версия сохранена или восстановлена.',
+      broken: 'Обновление не удалось, а предыдущую версию восстановить не удалось. Переустановите плагин из выпуска.',
+      unknown: 'Не удалось прочитать результат обновления. Откройте эту страницу плагина снова, чтобы проверить установленную версию.',
+      refused: 'DSH отклонил обновление до внесения изменений.',
+      removeFailed: 'DSH не смог удалить установленную версию.',
+      restoreFailed: 'Не удалось восстановить предыдущую версию.',
+      detail: 'Подробности: {detail}',
+      step_checking: 'Проверка цели…',
+      step_removing: 'Удаление установленной версии…',
+      step_installing: 'Установка v{version}…',
+      step_restoring: 'Восстановление предыдущей версии…',
+      loadFailed: 'Не удалось прочитать список установленных плагинов.',
+      availableManual: 'Есть более новый выпуск, но эту установку нужно обновить вручную.',
+    },
+  };
+
+  function languageFor(localeId) {
+    const raw = String(localeId || 'en').toLowerCase().split(/[-_]/u)[0];
+    return Object.prototype.hasOwnProperty.call(STRINGS, raw) ? raw : 'en';
+  }
+
+  function translator(localeId) {
+    const language = languageFor(localeId);
+    const dictionary = STRINGS[language];
+    const fallback = STRINGS.en;
+    return (key, params) => {
+      let template = dictionary[key] ?? fallback[key] ?? key;
+      if (params) template = template.replace(/\{(\w+)\}/gu, (match, name) => Object.prototype.hasOwnProperty.call(params, name) ? String(params[name]) : match);
+      return template;
+    };
+  }
+
+  function parseVersion(value) {
+    if (typeof value !== 'string') return undefined;
+    const match = VERSION_RE.exec(value.trim());
+    if (!match) return undefined;
+    return {
+      core: [Number(match[1]), Number(match[2]), Number(match[3])],
+      prerelease: match[4] === undefined ? [] : match[4].split('.'),
+    };
+  }
+
+  function comparePrerelease(left, right) {
+    if (left.length === 0 && right.length === 0) return 0;
+    if (left.length === 0) return 1;
+    if (right.length === 0) return -1;
+    for (let i = 0; i < Math.max(left.length, right.length); i += 1) {
+      const a = left[i];
+      const b = right[i];
+      if (a === undefined) return -1;
+      if (b === undefined) return 1;
+      if (a === b) continue;
+      const an = /^\d+$/u.test(a);
+      const bn = /^\d+$/u.test(b);
+      if (an && bn) return Math.sign(Number(a) - Number(b));
+      if (an) return -1;
+      if (bn) return 1;
+      return a < b ? -1 : 1;
     }
+    return 0;
+  }
 
-    function followSettingsLink(ctx, pending, id) {
-      const navigation = ctx.get?.('settingsNavigation');
-      if (typeof navigation?.open !== 'function') return;
-      pending.id = id;
-      try { navigation.open({ section: HUB_ID }); }
-      catch { pending.id = null; }
-      return () => { if (pending.id === id) pending.id = null; };
+  function compareVersions(left, right) {
+    const a = parseVersion(left);
+    const b = parseVersion(right);
+    if (a === undefined || b === undefined) return 0;
+    for (let i = 0; i < 3; i += 1) {
+      if (a.core[i] !== b.core[i]) return Math.sign(a.core[i] - b.core[i]);
     }
+    return comparePrerelease(a.prerelease, b.prerelease);
+  }
 
-    // A settings.section lives *inside* settings.section.view. DSH rejects a
-    // recursive occurrence of that factory. A sibling settings.action owns
-    // the React subtree instead, portaling only to the hub's own empty div.
-    // No host element lookup, second root or cross-plugin component access.
-    function createHubSurface() {
-      let current = { ready: false, panel: null };
-      const listeners = new Set();
-      const update = (patch) => {
-        current = { ...current, ...patch };
-        for (const listener of listeners) listener();
-      };
-      return {
-        getSnapshot: () => current,
-        subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); },
-        enable() { update({ ready: true }); return () => update({ ready: false }); },
-        mount(target, close, initialId) {
-          const panel = { target, close, initialId };
-          update({ panel });
-          return () => { if (current.panel === panel) update({ panel: null }); };
-        },
-      };
+  function tagEntry(entry) {
+    if (!entry || typeof entry !== 'object') return undefined;
+    const name = entry.name;
+    const sha = entry.sha ?? entry.commit?.sha;
+    if (typeof name !== 'string' || typeof sha !== 'string' || !COMMIT_RE.test(sha)) return undefined;
+    if (!VERSION_RE.test(name)) return undefined;
+    const parsed = parseVersion(name);
+    if (parsed === undefined || parsed.prerelease.length > 0) return undefined;
+    const version = name.replace(/^v/iu, '');
+    return { name, version, commit: sha.toLowerCase() };
+  }
+
+  function highestStable(tags) {
+    let best;
+    for (const entry of Array.isArray(tags) ? tags : []) {
+      const candidate = tagEntry(entry);
+      if (candidate === undefined) continue;
+      if (best === undefined || compareVersions(candidate.version, best.version) > 0) best = candidate;
     }
+    return best;
+  }
 
-    function* installSettingsHub(ctx, t, EnhancementBrowser, createPortal) {
-      const { slots } = ctx;
-      if (!slots.snapshot('factory:settings.section.view').length) return;
-      const source = pluginPageSource(ctx);
-      const surface = createHubSurface();
-      const inject = () => ({ hooks: { pluginPages: source, pluginSurface: surface } });
-      const pending = { id: null };
-      yield slots.register({
-        name: 'settings.action', id: HUB_ID, locale: NS, inject,
-      }, function HubOutlet({ usePluginPages, usePluginSurface, renderFactorySlot }) {
-        const pages = usePluginPages((rows) => rows);
-        const panel = usePluginSurface((state) => state.panel);
-        const available = typeof renderFactorySlot === 'function';
-        React.useLayoutEffect(() => available ? surface.enable() : undefined, [available]);
-        if (!available) return null;
-        return h(React.Fragment, null,
-          h('style', null, HUB_NAV_CSS),
-          panel ? createPortal(h(PluginSettings, {
-            pages, initialId: panel.initialId, close: panel.close, t, renderFactorySlot,
-          }), panel.target) : null,
-        );
-      });
-      yield slots.register({
-        name: 'settings.section', id: HUB_ID, order: 30, locale: NS, label: () => t('hub.title'), inject,
-      }, function Hub({ close, usePluginSurface }) {
-        const [initialId] = React.useState(() => pending.id);
-        const target = React.useRef(null);
-        const ready = usePluginSurface((state) => state.ready);
-        React.useLayoutEffect(() => surface.mount(target.current, close, initialId), [close, initialId]);
-        return h(React.Fragment, null, h('div', { ref: target }),
-          !ready ? h('p', { role: 'status' }, t('hub.unavailable')) : null);
-      });
-      // Avoid letting the additional section compete with the studio for our
-      // Plugins → Configure button. No other package's config is registered.
-      yield slots.inject('plugins.row.config', () => slots.register({
-        name: 'plugins.row.config', key: 'dsh-ui-enhancement#ui-enhancement', locale: NS,
-      }, ({ view }) => view === 'summary' ? t('module.subtitle') : h(EnhancementBrowser)));
-      yield slots.register({ name: 'settings.section.icon', id: HUB_ID }, ({ size, active }) =>
-        h(SettingsGlyph, { icon: 'hub', marker: 'hub', size, active }));
+  function selectLatestRelease(tags, installedVersion) {
+    const best = highestStable(tags);
+    if (best === undefined || parseVersion(installedVersion) === undefined) return undefined;
+    return compareVersions(best.version, installedVersion) > 0 ? best : undefined;
+  }
 
-      for (const page of [...PLUGIN_PAGES, { id: DEBUG_ID, icon: 'debug' }]) {
-        yield slots.register({ name: 'settings.section.icon', id: page.id, priority: 1, inject }, function MemberIcon({ size, active, usePluginPages, usePluginSurface }) {
-          const ready = usePluginSurface((state) => state.ready);
-          const registered = usePluginPages((pages) => pages.some((row) => page.id === DEBUG_ID ? row.debugging : row.id === page.id));
-          const member = ready && registered;
-          // Only the shell renders these icons. A native deep link selects
-          // the group and opens that same page; Plugins → Configure is never
-          // redirected. No global listeners, patched services or persistent route.
-          React.useLayoutEffect(() => member && active ? followSettingsLink(ctx, pending, page.id) : undefined, [member, active]);
-          return h(SettingsGlyph, { icon: page.icon, marker: member && !active ? 'member' : undefined, size, active });
-        });
+  function buildGitSpec(owner, repo, commit) {
+    if (!REPO_RE.test(owner) || !REPO_RE.test(repo)) throw new Error('Invalid GitHub repository');
+    if (!COMMIT_RE.test(commit)) throw new Error('Invalid Git commit');
+    return `git+https://github.com/${owner}/${repo}.git#${commit.toLowerCase()}`;
+  }
+
+  /**
+   * Build the update spec from the installed Git source so it keeps the same
+   * repository origin as required by the Host. Only the configured repository
+   * names under OWNER are accepted.
+   */
+  function specFromInstalledSource(source, owner, repos, commit) {
+    if (typeof source !== 'string' || !COMMIT_RE.test(commit)) return undefined;
+    const hashAt = source.indexOf('#');
+    if (hashAt <= 0) return undefined;
+    const fragment = source.slice(hashAt + 1);
+    // A path: directory parameter names a subdirectory; these bundles live at
+    // the repository root and cannot be safely promoted to a root update.
+    if (!COMMIT_RE.test(fragment)) return undefined;
+    let base = source.slice(0, hashAt).replace(/^git\+/iu, '');
+    const candidates = [];
+    let match;
+    if ((match = /^https?:\/\/(?:[^/@]+@)?([^/]+)\/(.+?)(?:\.git)?\/?$/iu.exec(base)) !== null) {
+      candidates.push({ host: match[1], path: match[2] });
+    } else if ((match = /^ssh:\/\/(?:[^/@]+@)?([^/]+)\/(.+?)(?:\.git)?\/?$/iu.exec(base)) !== null) {
+      candidates.push({ host: match[1], path: match[2] });
+    } else if ((match = /^(?:[^@/]+@)?([^:]+):(.+?)(?:\.git)?\/?$/u.exec(base)) !== null) {
+      candidates.push({ host: match[1], path: match[2] });
+    } else if ((match = /^github:([^/]+)\/(.+?)(?:\.git)?\/?$/iu.exec(base)) !== null) {
+      candidates.push({ host: 'github.com', path: match[1] + '/' + match[2] });
+    }
+    for (const candidate of candidates) {
+      if (candidate.host.toLowerCase() !== 'github.com') continue;
+      const parts = candidate.path.replace(/^\/+/u, '').split('/');
+      if (parts.length !== 2) continue;
+      if (parts[0].toLowerCase() !== owner.toLowerCase()) continue;
+      const expected = repos.find(repo => repo.toLowerCase() === parts[1].toLowerCase());
+      if (expected === undefined) continue;
+      return `git+https://github.com/${owner}/${expected}.git#${commit.toLowerCase()}`;
+    }
+    return undefined;
+  }
+
+  function failedChange(change) {
+    return !change || change.application === 'failed' || change.application === 'cancelled';
+  }
+
+  function changeDetail(change) {
+    if (!change || typeof change !== 'object') return '';
+    const error = change.error && typeof change.error === 'object' ? change.error : undefined;
+    const code = error && typeof error.code === 'string' ? error.code : '';
+    const diagnostic = error && typeof error.diagnostic === 'string' ? error.diagnostic.replace(/\s+/gu, ' ').trim() : '';
+    let text = [code, diagnostic].filter(Boolean).join(': ');
+    if (!text && typeof change.packageResult?.output === 'string') text = change.packageResult.output.replace(/\s+/gu, ' ').trim();
+    if (!text && typeof error?.message === 'string') text = error.message;
+    return text.length > 420 ? text.slice(0, 417) + '…' : text;
+  }
+
+  function classifyUpdateResult(result) {
+    if (!result || typeof result !== 'object' || !result.result || typeof result.result !== 'object') {
+      return { status: 'unknown', detail: '' };
+    }
+    const change = result.result;
+    if (result.step === 'install' && !failedChange(change)) {
+      return { status: change.application === 'restart-required' ? 'restart' : 'success', detail: '' };
+    }
+    if (result.step === 'check') return { status: 'refused', stage: 'check', detail: changeDetail(change) };
+    if (result.step === 'remove') return { status: 'removeFailed', stage: 'remove', detail: changeDetail(change) };
+    if (result.step === 'install') {
+      if (result.restore !== undefined) {
+        return failedChange(result.restore)
+          ? { status: 'broken', detail: changeDetail(change), restoreDetail: changeDetail(result.restore) }
+          : { status: 'restored', detail: changeDetail(change) };
+      }
+      return { status: 'failed', detail: changeDetail(change) };
+    }
+    return { status: 'failed', detail: changeDetail(change) };
+  }
+
+  function codeError(code, message) {
+    const error = new Error(message || code);
+    error.code = code;
+    return error;
+  }
+
+  function readJson(storage, key) {
+    if (!storage || typeof storage.getItem !== 'function') return undefined;
+    try {
+      const raw = storage.getItem(key);
+      if (typeof raw !== 'string' || raw === '') return undefined;
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' ? parsed : undefined;
+    } catch (_error) {
+      return undefined;
+    }
+  }
+
+  function writeJson(storage, key, value) {
+    if (!storage || typeof storage.setItem !== 'function') return;
+    try {
+      if (value === undefined) storage.removeItem(key);
+      else storage.setItem(key, JSON.stringify(value));
+    } catch (_error) { /* storage may be unavailable or full */ }
+  }
+
+  function createController(options) {
+    const packageName = options.packageName;
+    const repo = options.repo;
+    const owner = options.owner || OWNER;
+    const repos = Array.from(new Set([repo, ...(options.repos || [])])).filter(Boolean);
+    const remote = options.remote;
+    if (typeof packageName !== 'string' || !packageName) throw new Error('packageName is required');
+    if (typeof repo !== 'string' || !REPO_RE.test(repo)) throw new Error('repo is required');
+    const storage = options.storage || (typeof globalThis !== 'undefined' ? globalThis.localStorage : undefined);
+    const now = options.now || (() => Date.now());
+    const fetchImpl = options.fetchImpl || (typeof fetch === 'function' ? fetch : undefined);
+    const cacheKey = `dsh.githubUpdater.cache.${owner}.${repo}`;
+    const pendingKey = `dsh.githubUpdater.pending.${packageName}`;
+    const listeners = new Set();
+    let disposed = false;
+    let generation = 0;
+    let checkFlight;
+    let activeRequestId;
+    let removeStateListener;
+    let autoAttempted = false;
+    let state = {
+      phase: 'idle',
+      installed: null,
+      latest: null,
+      canUpdate: false,
+      checkedAt: null,
+      error: null,
+      warning: null,
+      steps: [],
+      targetVersion: null,
+      justUpdated: null,
+      restartRequired: false,
+    };
+
+    function emit(patch) {
+      state = { ...state, ...patch };
+      for (const listener of [...listeners]) {
+        try { listener(); } catch (_error) { /* a consumer must not break the controller */ }
       }
     }
 
-    function watchSettingsHub(ctx, t, EnhancementBrowser, supportsGrouping = globalThis.CSS?.supports?.('selector(nav:has(button))')) {
-      const slots = ctx.slots;
-      if (!supportsGrouping || !slots.snapshot || !slots.entriesOfSlot || !slots.getVersion ||
-          !slots.subscribe || !ctx.locale.getSnapshot) return () => {};
-      let createPortal;
-      try { createPortal = require('react-dom').createPortal; }
-      catch { return () => {}; }
-      if (typeof createPortal !== 'function') return () => {};
-      return slots.inject('settings.action', () => slots.inject('settings.section.icon', () =>
-        slots.inject('settings.section', () => installSettingsHub(ctx, t, EnhancementBrowser, createPortal))));
+    function bestRelease(tags) {
+      return highestStable(tags);
     }
+
+    async function fetchTags() {
+      if (typeof fetchImpl !== 'function') throw codeError('network', 'fetch is unavailable');
+      const url = `https://api.github.com/repos/${owner}/${encodeURIComponent(repo)}/tags?per_page=100`;
+      const abort = new AbortController();
+      const timer = setTimeout(() => abort.abort(), CHECK_TIMEOUT_MS);
+      let response;
+      try {
+        response = await fetchImpl(url, {
+          signal: abort.signal,
+          headers: { accept: 'application/json' },
+          cache: 'no-store',
+        });
+      } catch (error) {
+        if (error?.name === 'AbortError' || abort.signal.aborted) throw codeError('network', 'Request timed out');
+        throw codeError('network', error?.message || 'Network request failed');
+      } finally {
+        clearTimeout(timer);
+      }
+      let remaining;
+      try { remaining = response.headers?.get?.('x-ratelimit-remaining'); } catch (_error) { remaining = undefined; }
+      if (!response.ok) {
+        if (response.status === 403 || response.status === 429) {
+          throw codeError(remaining === '0' ? 'rateLimit' : 'forbidden', `GitHub responded ${response.status}`);
+        }
+        if (response.status === 404) throw codeError('repoNotFound', 'GitHub responded 404');
+        throw codeError('network', `GitHub responded ${response.status}`);
+      }
+      let tags;
+      try { tags = await response.json(); } catch (_error) { throw codeError('invalid', 'GitHub returned invalid JSON'); }
+      if (!Array.isArray(tags)) throw codeError('invalid', 'GitHub returned no tag list');
+      return tags
+        .map(entry => ({ name: entry?.name, sha: entry?.sha ?? entry?.commit?.sha }))
+        .filter(entry => typeof entry.name === 'string' && COMMIT_RE.test(entry.sha));
+    }
+
+    async function readBundle() {
+      if (!remote?.pluginManager || typeof remote.pluginManager.listBundles !== 'function') {
+        throw codeError('loadFailed', 'plugin manager is unavailable');
+      }
+      let answer;
+      try {
+        answer = await remote.pluginManager.listBundles({ names: [packageName] });
+      } catch (error) {
+        throw codeError('loadFailed', error?.message || 'listBundles failed');
+      }
+      if (answer && answer.ok === false) throw codeError('loadFailed', answer.error?.message || 'listBundles failed');
+      const list = Array.isArray(answer?.value) ? answer.value : Array.isArray(answer) ? answer : [];
+      const bundle = list.find(item => item && item.name === packageName);
+      if (!bundle) return undefined;
+      const version = typeof bundle.version === 'string' && VERSION_RE.test(bundle.version) ? bundle.version : undefined;
+      return {
+        version,
+        installed: bundle.installed === true,
+        availability: bundle.availability,
+        enabled: bundle.enabled !== false,
+        update: bundle.update === 'git' ? 'git' : undefined,
+        source: typeof bundle.source === 'string' ? bundle.source : undefined,
+        readOnlyReason: bundle.readOnlyReason,
+        official: bundle.official === true,
+      };
+    }
+
+    function errorInfo(error, fallback) {
+      return {
+        code: typeof error?.code === 'string' && error.code ? error.code : 'checkFailed',
+        detail: String(error?.message || fallback || '').replace(/\s+/gu, ' ').trim().slice(0, 420),
+      };
+    }
+
+    async function runCheck(force) {
+      if (disposed) return;
+      const my = ++generation;
+      emit({ phase: 'checking', error: null, warning: null, steps: [], targetVersion: null, restartRequired: false, justUpdated: null });
+      let bundle;
+      try {
+        bundle = await readBundle();
+      } catch (error) {
+        if (my !== generation || disposed) return;
+        emit({ phase: 'error', error: { code: 'loadFailed', detail: errorInfo(error).detail }, checkedAt: now(), latest: null, canUpdate: false });
+        return;
+      }
+      if (my !== generation || disposed) return;
+      if (bundle === undefined || !bundle.installed || bundle.availability === 'missing' || bundle.version === undefined) {
+        emit({ phase: 'error', error: { code: 'notInstalled', detail: '' }, checkedAt: now(), latest: null, canUpdate: false });
+        return;
+      }
+      const installed = {
+        version: bundle.version,
+        update: bundle.update,
+        source: bundle.source,
+        enabled: bundle.enabled,
+        official: bundle.official,
+      };
+      const pending = readJson(storage, pendingKey);
+      let justUpdated = null;
+      let restartRequired = false;
+      if (pending && typeof pending === 'object') {
+        if (pending.version === installed.version) {
+          justUpdated = pending.version;
+          restartRequired = pending.restartRequired === true;
+        }
+        writeJson(storage, pendingKey, undefined);
+      }
+      let tags = null;
+      let warning = null;
+      let failure = null;
+      const cached = readJson(storage, cacheKey);
+      const cachedTags = cached && Array.isArray(cached.tags) ? cached.tags : undefined;
+      if (!force && cachedTags !== undefined && typeof cached.fetchedAt === 'number' && now() - cached.fetchedAt < CACHE_TTL && now() - cached.fetchedAt >= 0) {
+        tags = cachedTags;
+      }
+      if (tags === null) {
+        try {
+          tags = await fetchTags();
+          writeJson(storage, cacheKey, { fetchedAt: now(), tags });
+        } catch (error) {
+          failure = errorInfo(error);
+          if (cachedTags !== undefined) {
+            tags = cachedTags;
+            warning = { code: failure.code, detail: failure.detail };
+          } else {
+            if (my !== generation || disposed) return;
+            emit({
+              phase: 'error', installed, latest: null, canUpdate: false, checkedAt: now(),
+              error: failure, warning: null, justUpdated: null, restartRequired: false,
+            });
+            return;
+          }
+        }
+      }
+      if (my !== generation || disposed) return;
+      const highest = bestRelease(tags);
+      const latest = selectLatestRelease(tags, installed.version);
+      let spec;
+      let sourceProblem = null;
+      if (latest !== undefined && installed.update === 'git') {
+        spec = specFromInstalledSource(installed.source, owner, repos, latest.commit);
+        if (spec === undefined) sourceProblem = 'notUpdatable';
+      }
+      const canUpdate = latest !== undefined && installed.update === 'git' && spec !== undefined;
+      if (highest === undefined && failure === null) {
+        const noTags = { code: 'noTags', detail: '' };
+        emit({ phase: 'error', installed, latest: null, canUpdate: false, checkedAt: now(), error: noTags, warning: null, justUpdated, restartRequired });
+        return;
+      }
+      if (latest === undefined && failure !== null && warning === null) {
+        emit({ phase: 'error', installed, latest: null, canUpdate: false, checkedAt: now(), error: failure, warning: null, justUpdated, restartRequired });
+        return;
+      }
+      emit({
+        phase: 'ready',
+        installed,
+        latest: latest ?? null,
+        newest: highest ?? null,
+        targetSpec: spec ?? null,
+        sourceProblem,
+        canUpdate,
+        checkedAt: now(),
+        error: failure !== null && warning === null ? failure : null,
+        warning,
+        justUpdated,
+        restartRequired,
+        steps: [],
+      });
+    }
+
+    function check(force = false) {
+      if (disposed || state.phase === 'updating') return Promise.resolve();
+      if (checkFlight !== undefined) return checkFlight;
+      checkFlight = runCheck(force === true).catch(error => {
+        if (!disposed) {
+          emit({ phase: 'error', error: { code: 'checkFailed', detail: errorInfo(error).detail }, checkedAt: now(), latest: null, canUpdate: false });
+        }
+      }).finally(() => { checkFlight = undefined; });
+      return checkFlight;
+    }
+
+    function ensureChecked() {
+      if (disposed || state.phase === 'updating' || state.phase === 'checking') return Promise.resolve();
+      if (autoAttempted) return Promise.resolve();
+      autoAttempted = true;
+      return check(false);
+    }
+
+    function makeRequestId() {
+      if (options.randomUUID) return options.randomUUID();
+      if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+      return 'update-' + now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
+    }
+
+    async function listenForSteps(requestId) {
+      activeRequestId = requestId;
+      if (removeStateListener !== undefined) return;
+      if (!remote || typeof remote.$on !== 'function') return;
+      try {
+        const dispose = remote.$on('plugin-manager/update-state', progress => {
+          if (disposed || activeRequestId === undefined || progress?.requestId !== activeRequestId || state.phase !== 'updating') return;
+          if (!STEP_ORDER.includes(progress.step) || state.steps.includes(progress.step)) return;
+          emit({ steps: [...state.steps, progress.step] });
+        });
+        if (typeof dispose === 'function') removeStateListener = dispose;
+      } catch (_error) { /* progress events are optional */ }
+    }
+
+    async function install() {
+      if (disposed || state.phase === 'updating') return;
+      const { latest, installed, targetSpec } = state;
+      if (!installed || !latest || !state.canUpdate || typeof targetSpec !== 'string') return;
+      const requestId = makeRequestId();
+      const pending = { version: latest.version, commit: latest.commit, requestId, startedAt: now() };
+      writeJson(storage, pendingKey, pending);
+      const my = ++generation;
+      emit({ phase: 'updating', steps: [], targetVersion: latest.version, error: null, warning: null, restartRequired: false, justUpdated: null });
+      await listenForSteps(requestId);
+      let answer;
+      let thrown;
+      try {
+        answer = await remote.pluginManager.updateBundle(packageName, latest.version, { spec: targetSpec, requestId });
+      } catch (error) {
+        thrown = error;
+      }
+      activeRequestId = undefined;
+      if (disposed || my !== generation) return;
+      if (thrown !== undefined) {
+        writeJson(storage, pendingKey, undefined);
+        // The reply can be lost when the updated plugin is temporarily removed.
+        // Reconcile only to report a result; never retry an install automatically.
+        let after;
+        try { after = await readBundle(); } catch (_error) { after = undefined; }
+        if (after?.version === latest.version) {
+          emit({
+            phase: 'done', installed: { ...installed, version: latest.version, update: 'git' },
+            latest: null, canUpdate: false, justUpdated: latest.version, targetVersion: latest.version,
+            restartRequired: false, error: null,
+          });
+          return;
+        }
+        emit({
+          phase: 'error', error: { code: 'unknown', detail: errorInfo(thrown).detail },
+          targetVersion: latest.version, canUpdate: state.canUpdate, installed, latest,
+        });
+        return;
+      }
+      writeJson(storage, pendingKey, undefined);
+      if (answer && answer.ok === false) {
+        let after;
+        try { after = await readBundle(); } catch (_error) { after = undefined; }
+        if (after?.version === latest.version) {
+          emit({
+            phase: 'done', installed: { ...installed, version: latest.version, update: 'git' },
+            latest: null, canUpdate: false, justUpdated: latest.version, targetVersion: latest.version,
+            restartRequired: false, error: null,
+          });
+          return;
+        }
+        emit({
+          phase: 'error', error: { code: 'updateFailed', detail: errorInfo(answer.error, 'update failed').detail },
+          targetVersion: latest.version, canUpdate: state.canUpdate, installed, latest,
+        });
+        return;
+      }
+      const value = answer && answer.ok === true ? answer.value : answer;
+      const outcome = classifyUpdateResult(value);
+      if (outcome.status === 'success' || outcome.status === 'restart') {
+        emit({
+          phase: 'done',
+          installed: { ...installed, version: latest.version, update: 'git' },
+          latest: null, canUpdate: false, targetVersion: latest.version,
+          justUpdated: latest.version, restartRequired: outcome.status === 'restart', error: null,
+        });
+        return;
+      }
+      emit({
+        phase: 'error',
+        error: { code: 'updateFailed', outcome: outcome.status, detail: outcome.detail || outcome.restoreDetail || '' },
+        targetVersion: latest.version, canUpdate: state.canUpdate, installed, latest,
+      });
+    }
+
+    function dispose() {
+      disposed = true;
+      generation += 1;
+      if (typeof removeStateListener === 'function') {
+        try { removeStateListener(); } catch (_error) { /* already disposed */ }
+      }
+      removeStateListener = undefined;
+      listeners.clear();
+    }
+
+    return {
+      packageName, repo, owner, repos,
+      subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); },
+      getSnapshot() { return state; },
+      ensureChecked,
+      check,
+      install,
+      refreshAfterExternalChange: () => check(false),
+      dispose,
+    };
+  }
+
+  function createUi() {
+    if (typeof React?.createElement !== 'function' || typeof React?.useSyncExternalStore !== 'function') {
+      throw new Error('React 19 is required for the GitHub updater UI');
+    }
+    const h = React.createElement;
+
+    function useLocale(scope) {
+      const locale = scope?.locale;
+      const subscribe = React.useCallback(callback => {
+        try {
+          if (locale && typeof locale.subscribe === 'function') return locale.subscribe(callback) ?? (() => {});
+        } catch (_error) { /* fall through */ }
+        return () => {};
+      }, [locale]);
+      const read = React.useCallback(() => {
+        try { return locale?.getSnapshot?.().active ?? locale?.getLocale?.().active ?? 'en'; } catch (_error) { return 'en'; }
+      }, [locale]);
+      return React.useSyncExternalStore(subscribe, read, read);
+    }
+
+    function useController(controller) {
+      const subscribe = React.useCallback(callback => controller.subscribe(callback), [controller]);
+      const read = React.useCallback(() => controller.getSnapshot(), [controller]);
+      return React.useSyncExternalStore(subscribe, read, read);
+    }
+
+    const STYLE = `
+.dsh-github-update-panel{display:flex;flex-direction:column;gap:10px;margin:0 0 18px;padding:14px 16px;border:1px solid var(--dsw-alias-border-l1);border-radius:12px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font-size:13px;line-height:20px;}
+.dsh-github-update-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.dsh-github-update-title{margin:0;font-size:14px;font-weight:600;line-height:22px;}
+.dsh-github-update-sub{margin:2px 0 0;color:var(--dsw-alias-label-secondary);}
+.dsh-github-update-meta{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--dsw-alias-label-secondary);}
+.dsh-github-update-meta strong{color:var(--dsw-alias-label-primary);font-weight:500;}
+.dsh-github-update-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.dsh-github-update-btn{appearance:none;cursor:pointer;font:inherit;font-weight:500;border-radius:8px;padding:5px 12px;min-height:30px;border:1px solid var(--dsw-alias-border-l2);background:transparent;color:var(--dsw-alias-label-primary);}
+.dsh-github-update-btn:disabled{opacity:.55;cursor:default;}
+.dsh-github-update-btn.is-primary{border-color:transparent;background:var(--dsw-alias-brand-primary);color:#fff;}
+.dsh-github-update-btn.is-link{min-height:24px;padding:2px 4px;border:none;background:transparent;color:var(--dsw-alias-brand-primary);text-decoration:underline;text-underline-offset:2px;}
+.dsh-github-update-status{display:flex;align-items:flex-start;gap:7px;min-width:0;}
+.dsh-github-update-dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;margin-top:6px;background:var(--dsw-alias-label-secondary);}
+.dsh-github-update-status.is-good .dsh-github-update-dot{background:#1f9d55;}
+.dsh-github-update-status.is-busy .dsh-github-update-dot{background:var(--dsw-alias-brand-primary);}
+.dsh-github-update-status.is-error{color:var(--dsw-alias-label-primary);}
+.dsh-github-update-status.is-error .dsh-github-update-dot{background:#d64545;}
+.dsh-github-update-status.is-warn .dsh-github-update-dot{background:#d99320;}
+.dsh-github-update-steps{margin:0;padding:0 0 0 16px;color:var(--dsw-alias-label-secondary);}
+.dsh-github-update-detail{overflow-wrap:anywhere;word-break:break-word;color:var(--dsw-alias-label-secondary);}
+.dsh-github-update-action{display:inline-flex;}
+.dsh-github-update-action button{appearance:none;cursor:pointer;font:inherit;font-weight:500;border-radius:8px;padding:5px 12px;min-height:30px;border:1px solid transparent;background:var(--dsw-alias-brand-primary);color:#fff;}
+.dsh-github-update-action button:disabled{opacity:.6;cursor:default;}
+@media(hover:hover){.dsh-github-update-btn:not(:disabled):not(.is-link):hover{background:color-mix(in srgb,var(--dsw-alias-label-primary) 7%,transparent);}.dsh-github-update-btn.is-primary:not(:disabled):hover{filter:brightness(1.08);}}
+.dsh-github-update-btn:focus-visible,.dsh-github-update-action button:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px;}
+`;
+    const style = () => h('style', { key: 'dsh-github-update-style' }, STYLE);
+
+    function statusMessage(t, state) {
+      if (state.phase === 'error') {
+        const code = state.error?.code;
+        let main = t('checkFailed');
+        if (code === 'notInstalled') main = t('notInstalled');
+        else if (code === 'notUpdatable') main = t('notUpdatable');
+        else if (code === 'network') main = t('network');
+        else if (code === 'rateLimit') main = t('rateLimit');
+        else if (code === 'forbidden') main = t('forbidden');
+        else if (code === 'repoNotFound') main = t('repoNotFound');
+        else if (code === 'noTags') main = t('noTags');
+        else if (code === 'invalid') main = t('invalid');
+        else if (code === 'loadFailed') main = t('loadFailed');
+        else if (code === 'updateFailed') {
+          const outcome = state.error.outcome;
+          main = outcome === 'restored' ? `${t('updateFailed')} ${t('restored')}`
+            : outcome === 'broken' ? t('broken')
+            : outcome === 'refused' ? t('refused')
+            : outcome === 'removeFailed' ? t('removeFailed')
+            : outcome === 'restoreFailed' ? t('restoreFailed')
+            : outcome === 'unknown' ? t('unknown')
+            : t('updateFailed');
+        } else if (code === 'unknown') main = t('unknown');
+        return { tone: 'error', text: main };
+      }
+      if (state.phase === 'done') {
+        return { tone: 'good', text: state.restartRequired ? t('restart', { version: state.justUpdated }) : t('updated', { version: state.justUpdated }) };
+      }
+      if (state.phase === 'checking') return { tone: 'busy', text: t('checking') };
+      if (state.warning) return { tone: 'warn', text: t('stale') };
+      if (state.installed && state.installed.update !== 'git') return { tone: 'warn', text: t('manual') };
+      if (state.canUpdate && state.latest) return { tone: 'warn', text: t('available', { version: state.latest.version }) };
+      if (state.sourceProblem === 'notUpdatable') return { tone: 'warn', text: t('notUpdatable') };
+      if (state.installed?.version) return { tone: 'good', text: t('upToDate', { version: state.installed.version }) };
+      return { tone: '', text: '' };
+    }
+
+    function detailText(t, state) {
+      if (state.error?.detail) return t('detail', { detail: state.error.detail });
+      if (state.warning?.detail) return t('detail', { detail: state.warning.detail });
+      return '';
+    }
+
+    function GithubUpdatePanel(props) {
+      const { controller, scope, subject } = props;
+      const match = subject?.kind === 'bundle' && subject?.pkg?.name === controller.packageName;
+      const state = useController(controller);
+      const localeId = useLocale(scope);
+      const t = translator(localeId);
+      React.useEffect(() => {
+        if (match) void controller.ensureChecked();
+      }, [match, controller]);
+      if (!match) return null;
+      const message = statusMessage(t, state);
+      const detail = detailText(t, state);
+      const releases = `https://github.com/${controller.owner}/${controller.repo}/releases`;
+      const showProgress = state.phase === 'updating';
+      const steps = showProgress ? (state.steps.length ? state.steps : ['checking']) : [];
+      return h('section', { className: 'dsh-github-update-panel', 'data-dsh-github-update': controller.packageName, 'aria-label': t('panelTitle') },
+        style(),
+        h('div', { className: 'dsh-github-update-head' },
+          h('div', null,
+            h('h3', { className: 'dsh-github-update-title' }, t('panelTitle')),
+            h('p', { className: 'dsh-github-update-sub' }, t('subtitle')),
+          ),
+          state.phase === 'ready' || state.phase === 'error' || state.phase === 'done' ? h('div', { className: 'dsh-github-update-actions' },
+            h('button', { type: 'button', className: 'dsh-github-update-btn', disabled: state.phase === 'checking' || state.phase === 'updating', onClick: () => { void controller.check(true); } }, t('checkAgain')),
+          ) : null,
+        ),
+        state.installed || state.latest ? h('div', { className: 'dsh-github-update-meta' },
+          state.installed?.version ? h('span', null, t('current') + ': ', h('strong', null, 'v' + state.installed.version)) : null,
+          state.latest?.version ? h('span', null, t('latest') + ': ', h('strong', null, 'v' + state.latest.version)) : null,
+        ) : null,
+        message.text ? h('div', { className: `dsh-github-update-status ${message.tone ? 'is-' + message.tone : ''}` },
+          h('span', { className: 'dsh-github-update-dot', 'aria-hidden': 'true' }),
+          h('span', null, message.text),
+        ) : null,
+        detail ? h('div', { className: 'dsh-github-update-detail' }, detail) : null,
+        showProgress ? h('div', { role: 'status' },
+          h('ol', { className: 'dsh-github-update-steps' },
+            steps.map((step, index) => h('li', { key: step + index }, t('step_' + step, { version: state.targetVersion || state.latest?.version || '' }))),
+          ),
+        ) : null,
+        state.canUpdate && state.latest ? h('div', { className: 'dsh-github-update-actions' },
+          h('button', {
+            type: 'button', className: 'dsh-github-update-btn is-primary', disabled: state.phase === 'updating' || state.phase === 'checking',
+            onClick: () => { void controller.install(); },
+          }, t('updateTo', { version: state.latest.version })),
+          h('a', { className: 'dsh-github-update-btn is-link', href: releases, target: '_blank', rel: 'noopener noreferrer' }, t('releases')),
+        ) : h('div', { className: 'dsh-github-update-actions' },
+          h('a', { className: 'dsh-github-update-btn is-link', href: releases, target: '_blank', rel: 'noopener noreferrer' }, t('releases')),
+        ),
+        state.phase === 'updating' ? h('div', { role: 'status', className: 'dsh-github-update-sub' }, t('note')) : null,
+        state.phase === 'ready' && state.canUpdate ? h('div', { className: 'dsh-github-update-sub' }, t('note')) : null,
+      );
+    }
+
+    function GithubUpdateAction(props) {
+      const { controller, scope, subject } = props;
+      const match = (subject?.kind === 'bundle' || subject?.kind === 'row')
+        && subject?.pkg?.name === controller.packageName;
+      const state = useController(controller);
+      const localeId = useLocale(scope);
+      const t = translator(localeId);
+      React.useEffect(() => {
+        if (match) void controller.ensureChecked();
+      }, [match, controller]);
+      if (!match) return null;
+      if (state.phase === 'updating') {
+        return h('span', { className: 'dsh-github-update-action', 'data-dsh-github-update-action': controller.packageName },
+          style(),
+          h('button', { type: 'button', disabled: true }, t('updating', { version: state.targetVersion || state.latest?.version || '' })),
+        );
+      }
+      if (state.canUpdate && state.latest) {
+        return h('span', { className: 'dsh-github-update-action', 'data-dsh-github-update-action': controller.packageName },
+          style(),
+          h('button', {
+            type: 'button',
+            title: state.latest.version ? t('available', { version: state.latest.version }) : undefined,
+            onClick: () => { void controller.install(); },
+          }, t('updateTo', { version: state.latest.version })),
+        );
+      }
+      return null;
+    }
+
+    return { GithubUpdatePanel, GithubUpdateAction, useLocale };
+  }
+
+  function installGithubUpdater(ctx, React, options) {
+    if (!ctx || typeof ctx.inject !== 'function') return undefined;
+    const ui = createUi.call(null, React);
+    return ctx.inject(['slots', 'locale', 'remote', 'remote:pluginManager'], scope => {
+      const controller = createController({
+        ...options,
+        remote: scope.remote,
+        locale: scope.locale,
+      });
+      scope.effect(() => () => controller.dispose(), `github-updater: ${options.packageName}`);
+      scope.slots.inject('plugins.detail.actions', () => scope.slots.register({
+        name: 'plugins.detail.actions',
+        id: `${options.packageName}-github-update-action`,
+        order: 35,
+      }, props => h(ui.GithubUpdateAction, { ...props, controller, scope })));
+      scope.slots.inject('plugins.bundle.settings', () => scope.slots.register({
+        name: 'plugins.bundle.settings',
+        id: `${options.packageName}-github-update-panel`,
+        order: 5,
+      }, props => h(ui.GithubUpdatePanel, { ...props, controller, scope })));
+    });
+  }
+
+  // `h` used by installGithubUpdater is declared here so the factory body is
+  // self-contained when copied into a non-module client bundle.
+  const h = React?.createElement ? React.createElement.bind(React) : undefined;
+
+  return {
+    OWNER,
+    STRINGS,
+    languageFor,
+    translator,
+    parseVersion,
+    compareVersions,
+    highestStable,
+    selectLatestRelease,
+    buildGitSpec,
+    specFromInstalledSource,
+    classifyUpdateResult,
+    createController,
+    createUi,
+    installGithubUpdater,
+  };
+}
+
+/*
+ * Better UI: open WSL Linux file links from the Windows DSH Desktop UI.
+ *
+ * DSH runs on Windows while Standard WSL and Relay sessions execute code in
+ * WSL. Preview reads still go through the Windows local filesystem, which
+ * cannot resolve POSIX paths such as /home/...; Windows can read the same files
+ * through //wsl.localhost/<distro>/... and C:/... . This module maps those
+ * addresses at the sidebarRight.openResource boundary, only for WSL sessions
+ * and only on Windows, and contributes a switch to Better UI's plugin page.
+ *
+ * It has no imports and takes React as an argument. The pure helpers are
+ * exported through the returned toolkit for verification without a browser.
+ */
+function createWslFileLinksToolkit(React) {
+  'use strict';
+
+  const STORAGE_KEY = 'dsh.uiEnhancement.wslFileLinks';
+  const DEFAULT_DISTRO = 'Ubuntu';
+  const FILE_PREFIX = 'dsh-resource://file/session/';
+  const WINDOWS_DRIVE = /^[A-Za-z]:\//u;
+  const DISTRO_NAME_RE = /^[^\s\\/:*?"<>|\x00-\x1f\x7f][^\\/:*?"<>|\x00-\x1f\x7f]{0,63}$/u;
+  const RESERVED_WINDOWS = /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/iu;
+  const STEP_PRESETS = new Set(['standard-wsl', 'relay-codex']);
+
+  const STRINGS = {
+    en: {
+      title: 'WSL file links',
+      toggle: 'Open WSL Linux file paths from file links',
+      description: 'On Windows Desktop, absolute paths from WSL sessions, such as /home/... or /mnt/c/..., are converted to a path Windows can read before DSH opens the preview. Relative links and existing UNC paths already work. Reopen an old failed preview after turning this on.',
+      distro: 'WSL distribution',
+      distroHint: 'Used when the session does not reveal its distribution. Default: Ubuntu.',
+      invalid: 'Enter a valid WSL distribution name.',
+      nonWindows: 'This switch applies only in Windows Desktop.',
+      immediate: 'Changes apply to new link clicks immediately. Already open preview tabs keep their old address.',
+      defaultOn: 'On by default. Turn it off to restore DSH’s original path handling.',
+      scopeNote: 'Only WSL sessions are affected: a UNC workspace, the Standard WSL preset, or the Relay preset.',
+    },
+    zh: {
+      title: 'WSL 文件链接',
+      toggle: '打开文件链接中的 WSL Linux 路径',
+      description: '在 Windows Desktop 中，WSL 会话里的绝对路径（如 /home/... 或 /mnt/c/...）会在 DSH 打开预览前转换为 Windows 可读取的路径。相对链接以及已有的 UNC 路径原本就能打开。启用后请重新点击旧的失败预览。',
+      distro: 'WSL 发行版',
+      distroHint: '当会话没有提供发行版时使用。默认：Ubuntu。',
+      invalid: '请输入有效的 WSL 发行版名称。',
+      nonWindows: '此开关仅适用于 Windows Desktop。',
+      immediate: '修改会立即作用于新的文件链接点击；已经打开的预览标签会保留旧地址。',
+      defaultOn: '默认开启。关闭后恢复 DSH 原本的路径处理。',
+      scopeNote: '只影响 WSL 会话：UNC 工作区、Standard WSL 预设或 Relay 预设。',
+    },
+    ja: {
+      title: 'WSL ファイルリンク',
+      toggle: 'ファイルリンクの WSL Linux パスを開く',
+      description: 'Windows デスクトップでは、WSL セッションの /home/... や /mnt/c/... などの絶対パスを、DSH がプレビューを開く前に Windows で読み取れるパスへ変換します。相対リンクと既存の UNC パスはもともと開けます。有効にした後は、以前失敗したプレビューを開き直してください。',
+      distro: 'WSL ディストリビューション',
+      distroHint: 'セッションからディストリビューションを取得できない場合に使用します。既定: Ubuntu。',
+      invalid: '有効な WSL ディストリビューション名を入力してください。',
+      nonWindows: 'このスイッチは Windows デスクトップでのみ有効です。',
+      immediate: '変更は新しいリンクのクリックにすぐ適用されます。開いているプレビュータブは元のアドレスを保持します。',
+      defaultOn: '既定でオンです。オフにすると DSH 本来のパス処理に戻ります。',
+      scopeNote: '対象は WSL セッション（UNC ワークスペース、Standard WSL プリセット、Relay プリセット）のみです。',
+    },
+    de: {
+      title: 'WSL-Dateilinks',
+      toggle: 'WSL-Linux-Pfade aus Dateilinks öffnen',
+      description: 'Unter Windows Desktop werden absolute Pfade aus WSL-Sitzungen wie /home/... oder /mnt/c/... in einen von Windows lesbaren Pfad umgewandelt, bevor DSH die Vorschau öffnet. Relative Links und vorhandene UNC-Pfade funktionieren bereits. Öffne eine zuvor fehlgeschlagene Vorschau nach dem Einschalten erneut.',
+      distro: 'WSL-Distribution',
+      distroHint: 'Wird verwendet, wenn die Sitzung ihre Distribution nicht mitteilt. Standard: Ubuntu.',
+      invalid: 'Gib einen gültigen WSL-Distributionsnamen ein.',
+      nonWindows: 'Dieser Schalter gilt nur unter Windows Desktop.',
+      immediate: 'Änderungen wirken sofort auf neue Linkklicks. Bereits geöffnete Vorschau-Tabs behalten ihre alte Adresse.',
+      defaultOn: 'Standardmäßig eingeschaltet. Ausschalten stellt die ursprüngliche Pfadbehandlung von DSH wieder her.',
+      scopeNote: 'Nur WSL-Sitzungen sind betroffen: ein UNC-Arbeitsbereich, die Standard-WSL-Voreinstellung oder die Relay-Voreinstellung.',
+    },
+    es: {
+      title: 'Enlaces de archivos WSL',
+      toggle: 'Abrir rutas Linux de WSL desde enlaces de archivos',
+      description: 'En Windows Desktop, las rutas absolutas de sesiones WSL, como /home/... o /mnt/c/..., se convierten en una ruta legible por Windows antes de que DSH abra la vista previa. Los enlaces relativos y las rutas UNC existentes ya funcionan. Vuelve a abrir una vista previa fallida después de activarlo.',
+      distro: 'Distribución WSL',
+      distroHint: 'Se usa cuando la sesión no indica su distribución. Valor predeterminado: Ubuntu.',
+      invalid: 'Introduce un nombre de distribución WSL válido.',
+      nonWindows: 'Este interruptor solo se aplica en Windows Desktop.',
+      immediate: 'Los cambios se aplican de inmediato a los nuevos clics de enlace. Las pestañas de vista previa ya abiertas conservan su dirección anterior.',
+      defaultOn: 'Activado de forma predeterminada. Desactívalo para restaurar el manejo original de rutas de DSH.',
+      scopeNote: 'Solo afecta a sesiones WSL: un espacio de trabajo UNC, el preajuste Standard WSL o el preajuste Relay.',
+    },
+    fr: {
+      title: 'Liens de fichiers WSL',
+      toggle: 'Ouvrir les chemins Linux WSL des liens de fichiers',
+      description: 'Sous Windows Desktop, les chemins absolus des sessions WSL, comme /home/... ou /mnt/c/..., sont convertis en un chemin lisible par Windows avant que DSH n’ouvre l’aperçu. Les liens relatifs et les chemins UNC existants fonctionnent déjà. Rouvrez un aperçu qui avait échoué après avoir activé l’option.',
+      distro: 'Distribution WSL',
+      distroHint: 'Utilisée lorsque la session n’indique pas sa distribution. Par défaut : Ubuntu.',
+      invalid: 'Saisissez un nom de distribution WSL valide.',
+      nonWindows: 'Cet interrupteur ne s’applique que dans Windows Desktop.',
+      immediate: 'Les modifications s’appliquent immédiatement aux nouveaux clics de lien. Les onglets d’aperçu déjà ouverts conservent leur ancienne adresse.',
+      defaultOn: 'Activé par défaut. Désactivez-le pour rétablir la gestion d’origine des chemins de DSH.',
+      scopeNote: 'Seules les sessions WSL sont concernées : espace de travail UNC, préréglage Standard WSL ou préréglage Relay.',
+    },
+    pt: {
+      title: 'Links de arquivos WSL',
+      toggle: 'Abrir caminhos Linux do WSL a partir de links de arquivos',
+      description: 'No Windows Desktop, caminhos absolutos de sessões WSL, como /home/... ou /mnt/c/..., são convertidos em um caminho legível pelo Windows antes de o DSH abrir a visualização. Links relativos e caminhos UNC existentes já funcionam. Reabra uma visualização que falhou depois de ativar esta opção.',
+      distro: 'Distribuição WSL',
+      distroHint: 'Usada quando a sessão não informa sua distribuição. Padrão: Ubuntu.',
+      invalid: 'Digite um nome de distribuição WSL válido.',
+      nonWindows: 'Esta opção se aplica apenas ao Windows Desktop.',
+      immediate: 'As alterações valem imediatamente para novos cliques em links. Abas de visualização já abertas mantêm o endereço antigo.',
+      defaultOn: 'Ativado por padrão. Desative para restaurar o tratamento original de caminhos do DSH.',
+      scopeNote: 'Afeta apenas sessões WSL: um espaço de trabalho UNC, o preset Standard WSL ou o preset Relay.',
+    },
+    ru: {
+      title: 'Ссылки на файлы WSL',
+      toggle: 'Открывать Linux-пути WSL из ссылок на файлы',
+      description: 'В Windows Desktop абсолютные пути из сессий WSL, например /home/... или /mnt/c/..., преобразуются в доступный Windows путь до открытия просмотра DSH. Относительные ссылки и существующие UNC-пути уже работают. После включения откройте заново ранее неудавшийся просмотр.',
+      distro: 'Дистрибутив WSL',
+      distroHint: 'Используется, когда сессия не сообщает свой дистрибутив. По умолчанию: Ubuntu.',
+      invalid: 'Введите допустимое имя дистрибутива WSL.',
+      nonWindows: 'Этот переключатель действует только в Windows Desktop.',
+      immediate: 'Изменения сразу применяются к новым щелчкам по ссылкам. Уже открытые вкладки просмотра сохраняют старый адрес.',
+      defaultOn: 'Включено по умолчанию. Отключите, чтобы вернуть исходную обработку путей DSH.',
+      scopeNote: 'Затрагиваются только сессии WSL: UNC-рабочая область, пресет Standard WSL или пресет Relay.',
+    },
+  };
+
+  function languageFor(localeId) {
+    const raw = String(localeId || 'en').toLowerCase().split(/[-_]/u)[0];
+    return Object.prototype.hasOwnProperty.call(STRINGS, raw) ? raw : 'en';
+  }
+
+  function translator(localeId) {
+    const language = languageFor(localeId);
+    const dictionary = STRINGS[language];
+    const fallback = STRINGS.en;
+    return (key, params) => {
+      let template = dictionary[key] ?? fallback[key] ?? key;
+      if (params) template = template.replace(/\{(\w+)\}/gu, (match, name) => Object.prototype.hasOwnProperty.call(params, name) ? String(params[name]) : match);
+      return template;
+    };
+  }
+
+  function validDistro(value) {
+    if (typeof value !== 'string') return false;
+    const trimmed = value.trim();
+    return trimmed.length > 0 && DISTRO_NAME_RE.test(trimmed) && !RESERVED_WINDOWS.test(trimmed) && !/[. ]$/u.test(trimmed);
+  }
+
+  function normalizeSettings(value) {
+    const enabled = value?.enabled !== false;
+    const distro = validDistro(value?.distro) ? value.distro.trim() : DEFAULT_DISTRO;
+    return { enabled, distro };
+  }
+
+  function readSettings(storage) {
+    if (!storage || typeof storage.getItem !== 'function') return normalizeSettings(undefined);
+    try {
+      const raw = storage.getItem(STORAGE_KEY);
+      if (typeof raw !== 'string' || raw === '') return normalizeSettings(undefined);
+      return normalizeSettings(JSON.parse(raw));
+    } catch (_error) {
+      return normalizeSettings(undefined);
+    }
+  }
+
+  function writeSettings(storage, settings) {
+    if (!storage || typeof storage.setItem !== 'function') return;
+    try { storage.setItem(STORAGE_KEY, JSON.stringify(settings)); } catch (_error) { /* best effort */ }
+  }
+
+  function createSettingsStore(storage) {
+    let current = readSettings(storage);
+    const listeners = new Set();
+    return {
+      getSnapshot() { return current; },
+      subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); },
+      set(patch) {
+        const next = normalizeSettings({ ...current, ...patch });
+        if (next.enabled === current.enabled && next.distro === current.distro) return;
+        current = next;
+        writeSettings(storage, current);
+        for (const listener of [...listeners]) {
+          try { listener(); } catch (_error) { /* observer isolation */ }
+        }
+      },
+    };
+  }
+
+  function hostIsWindows(scope, override) {
+    if (override === true || override === false) return override;
+    try {
+      const host = scope?.remote?.$host;
+      const platform = typeof host?.platform === 'string' ? host.platform : undefined;
+      if (platform) return /^win/iu.test(platform);
+    } catch (_error) { /* use page platform */ }
+    try {
+      const dataset = globalThis.document?.documentElement?.dataset?.platform;
+      if (dataset) return dataset === 'win32';
+    } catch (_error) { /* use navigator */ }
+    try { return /win/iu.test(globalThis.navigator?.platform ?? globalThis.navigator?.userAgent ?? ''); } catch (_error) { return false; }
+  }
+
+  function distroFromPath(value) {
+    if (typeof value !== 'string' || value === '') return undefined;
+    const normalized = value.replace(/\\/gu, '/');
+    const lower = normalized.toLowerCase();
+    for (const prefix of ['//wsl.localhost/', '//wsl$/']) {
+      if (!lower.startsWith(prefix)) continue;
+      const rest = normalized.slice(prefix.length);
+      const cut = rest.indexOf('/');
+      const name = cut < 0 ? rest : rest.slice(0, cut);
+      return validDistro(name) ? name.trim() : undefined;
+    }
+    return undefined;
+  }
+
+  function readSessionMeta(sessions, sessionId) {
+    if (!sessions || typeof sessionId !== 'string') return undefined;
+    let row;
+    try {
+      const snapshot = sessions.list?.getSnapshot?.();
+      if (snapshot?.byId !== undefined) {
+        row = snapshot.byId instanceof Map ? snapshot.byId.get(sessionId) : snapshot.byId[sessionId];
+      }
+    } catch (_error) { /* binding is the fallback */ }
+    let binding;
+    try { binding = sessions.binding?.(sessionId); } catch (_error) { /* no live binding */ }
+    const projections = binding?.session?.projections;
+    const projected = name => {
+      try { return projections?.faceOf?.(name)?.getSnapshot?.(); } catch (_error) { return undefined; }
+    };
+    const values = row?.projectionValues ?? {};
+    const workingDirectory = values.workingDirectory ?? projected('workingDirectory');
+    const host = values.workingDirectoryHost ?? projected('workingDirectoryHost');
+    const preset = values.agentPreset ?? projected('agentPreset');
+    return {
+      cwd: typeof workingDirectory === 'string' ? workingDirectory : undefined,
+      alternateCwd: typeof row?.cwd === 'string' ? row.cwd : undefined,
+      host: host ?? undefined,
+      preset: typeof preset === 'string' ? preset : undefined,
+    };
+  }
+
+  function sessionWslContext(meta, fallbackDistro) {
+    if (!meta) return { eligible: false };
+    if (meta.host !== undefined && meta.host !== null) return { eligible: false };
+    const uncDistro = distroFromPath(meta.cwd) ?? distroFromPath(meta.alternateCwd);
+    const preset = meta.preset;
+    const isWslPreset = typeof preset === 'string' && STEP_PRESETS.has(preset);
+    const cwdIsPosix = typeof meta.cwd === 'string' && meta.cwd.startsWith('/') && !meta.cwd.startsWith('//');
+    if (uncDistro === undefined && !isWslPreset) return { eligible: false };
+    // A UNC cwd is definitive. A Windows cwd (or an unknown cwd) needs a WSL
+    // preset plus the configured distribution; never guess for other sessions.
+    const fallback = validDistro(fallbackDistro) ? fallbackDistro.trim() : DEFAULT_DISTRO;
+    const distro = uncDistro ?? fallback;
+    if (!validDistro(distro)) return { eligible: false };
+    if (uncDistro === undefined && !isWslPreset && !cwdIsPosix) return { eligible: false };
+    return { eligible: true, distro };
+  }
+
+  function safePosixPart(part) {
+    return typeof part === 'string' && part !== '' && part !== '.' && part !== '..'
+      && !/[\\\x00-\x1f\x7f]/u.test(part);
+  }
+
+  function safeWindowsPart(part) {
+    if (!safePosixPart(part)) return false;
+    if (/[<>:"|?*]/u.test(part)) return false;
+    if (/[ .]$/u.test(part)) return false;
+    if (/^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/iu.test(part)) return false;
+    return true;
+  }
+
+  function mapPosixPath(path, distro) {
+    if (typeof path !== 'string' || !path.startsWith('/') || path.startsWith('//') || WINDOWS_DRIVE.test(path)) return undefined;
+    if (/[\\\x00-\x1f\x7f]/u.test(path)) return undefined;
+    const parts = path.slice(1).split('/');
+    if (parts.some(part => !safePosixPart(part))) return undefined;
+    if (parts[0] === 'mnt' && parts.length >= 3 && /^[A-Za-z]$/u.test(parts[1])) {
+      const rest = parts.slice(2);
+      if (rest.some(part => !safeWindowsPart(part))) return undefined;
+      return `${parts[1].toUpperCase()}:/${rest.join('/')}`;
+    }
+    if (!validDistro(distro) || !safeWindowsPart(distro.trim()) || restContainsUnsafe(parts)) return undefined;
+    return `//wsl.localhost/${distro.trim()}/${parts.join('/')}`;
+  }
+
+  function restContainsUnsafe(parts) {
+    return parts.some(part => !safeWindowsPart(part));
+  }
+
+  function encodeSegment(segment) {
+    return encodeURIComponent(segment).replace(/%3A/giu, ':');
+  }
+
+  function parseSessionFileAddress(address) {
+    if (typeof address !== 'string' || !address.startsWith(FILE_PREFIX)) return undefined;
+    if (address.includes('?') || address.includes('#')) return undefined;
+    const rest = address.slice(FILE_PREFIX.length);
+    const encoded = rest.split('/');
+    if (encoded.length < 2 || encoded[0] === '') return undefined;
+    let sessionId;
+    try { sessionId = decodeURIComponent(encoded[0]); } catch (_error) { return undefined; }
+    if (sessionId === '') return undefined;
+    const parts = [];
+    for (const raw of encoded.slice(1)) {
+      let part;
+      try { part = raw === '' ? '' : decodeURIComponent(raw); } catch (_error) { return undefined; }
+      if (/[\\/\x00-\x1f\x7f]/u.test(part)) return undefined;
+      parts.push(part);
+    }
+    const path = parts.join('/');
+    if (!path.startsWith('/') || path.startsWith('//')) return undefined;
+    return { sessionId, path };
+  }
+
+  function formatSessionFileAddress(sessionId, path) {
+    return `${FILE_PREFIX}${encodeSegment(sessionId)}/${path.split('/').map(encodeSegment).join('/')}`;
+  }
+
+  /**
+   * Translate one dsh-resource file address when it names a WSL POSIX path for
+   * a WSL session on Windows. Every other input is returned byte-for-byte.
+   */
+  function translateFileAddress(address, options = {}) {
+    if (typeof address !== 'string' || options.enabled === false || options.hostWindows !== true) return address;
+    if (address.includes('?') || address.includes('#')) return address;
+    const parsed = parseSessionFileAddress(address);
+    if (parsed === undefined) return address;
+    const meta = readSessionMeta(options.sessions, parsed.sessionId);
+    const context = sessionWslContext(meta, options.distro ?? DEFAULT_DISTRO);
+    if (!context.eligible) return address;
+    const mapped = mapPosixPath(parsed.path, context.distro);
+    if (mapped === undefined) return address;
+    return formatSessionFileAddress(parsed.sessionId, mapped);
+  }
+
+  function wrapSidebarRight(scope, store, hostWindows) {
+    const service = scope?.sidebarRight;
+    if (!service || typeof service.openResource !== 'function') return () => {};
+    const nativeOpen = service.openResource;
+    const nativeOpenIn = typeof service.openResourceIn === 'function' ? service.openResourceIn : undefined;
+    const rewrite = address => {
+      try {
+        const current = store.getSnapshot();
+        if (!current.enabled) return address;
+        return translateFileAddress(address, {
+          enabled: true,
+          hostWindows,
+          distro: current.distro,
+          sessions: scope.sessions,
+        });
+      } catch (_error) {
+        return address;
+      }
+    };
+    const wrappedOpen = function (address) {
+      const next = rewrite(address);
+      return arguments.length < 2
+        ? Reflect.apply(nativeOpen, this, [next])
+        : Reflect.apply(nativeOpen, this, [next, arguments[1]]);
+    };
+    Object.defineProperty(wrappedOpen, '__dshWslFileLinks', { value: true });
+    let wrappedOpenIn;
+    try { service.openResource = wrappedOpen; } catch (_error) { return () => {}; }
+    if (nativeOpenIn !== undefined) {
+      wrappedOpenIn = function (sessionId, address) {
+        const next = rewrite(address);
+        return arguments.length < 3
+          ? Reflect.apply(nativeOpenIn, this, [sessionId, next])
+          : Reflect.apply(nativeOpenIn, this, [sessionId, next, arguments[2]]);
+      };
+      Object.defineProperty(wrappedOpenIn, '__dshWslFileLinks', { value: true });
+      try { service.openResourceIn = wrappedOpenIn; } catch (_error) { /* openResource still works */ }
+    }
+    return () => {
+      try {
+        if (service.openResource === wrappedOpen) service.openResource = nativeOpen;
+        if (wrappedOpenIn !== undefined && service.openResourceIn === wrappedOpenIn) service.openResourceIn = nativeOpenIn;
+      } catch (_error) { /* a replaced service keeps its current owner */ }
+    };
+  }
+
+  function createUi() {
+    if (typeof React?.createElement !== 'function' || typeof React?.useSyncExternalStore !== 'function') {
+      throw new Error('React 19 is required for the WSL file links UI');
+    }
+    const h = React.createElement;
+
+    function useLocale(scope) {
+      const locale = scope?.locale;
+      const subscribe = React.useCallback(callback => {
+        try {
+          if (locale && typeof locale.subscribe === 'function') return locale.subscribe(callback) ?? (() => {});
+        } catch (_error) { /* no dictionary subscription */ }
+        return () => {};
+      }, [locale]);
+      const read = React.useCallback(() => {
+        try { return locale?.getSnapshot?.().active ?? locale?.getLocale?.().active ?? 'en'; } catch (_error) { return 'en'; }
+      }, [locale]);
+      return React.useSyncExternalStore(subscribe, read, read);
+    }
+
+    const STYLE = `
+.dsh-wsl-links-panel{display:flex;flex-direction:column;gap:10px;margin:0 0 18px;padding:14px 16px;border:1px solid var(--dsw-alias-border-l1);border-radius:12px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font-size:13px;line-height:20px;}
+.dsh-wsl-links-title{margin:0;font-size:14px;font-weight:600;line-height:22px;}
+.dsh-wsl-links-copy{margin:0;color:var(--dsw-alias-label-secondary);}
+.dsh-wsl-links-row{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;}
+.dsh-wsl-links-check{display:flex;align-items:flex-start;gap:8px;cursor:pointer;}
+.dsh-wsl-links-check input{margin-top:3px;accent-color:var(--dsw-alias-brand-primary);}
+.dsh-wsl-links-field{display:flex;flex-direction:column;gap:4px;max-width:320px;}
+.dsh-wsl-links-label{font-weight:500;}
+.dsh-wsl-links-input{font:inherit;color:inherit;background:transparent;border:1px solid var(--dsw-alias-border-l2);border-radius:8px;padding:5px 9px;min-height:30px;}
+.dsh-wsl-links-input[aria-invalid="true"]{border-color:#d64545;}
+.dsh-wsl-links-error{margin:0;color:#d64545;}
+.dsh-wsl-links-note{margin:0;font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary);}
+@media(max-width:560px){.dsh-wsl-links-row{flex-direction:column;}}
+`;
+    const style = () => h('style', { key: 'dsh-wsl-links-style' }, STYLE);
+
+    function WslFileLinksPanel(props) {
+      const { subject, scope, store, hostWindows } = props;
+      const match = subject?.kind === 'bundle' && subject?.pkg?.name === 'dsh-ui-enhancement';
+      const state = React.useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
+      const localeId = useLocale(scope);
+      const t = translator(localeId);
+      const [draft, setDraft] = React.useState(state.distro);
+      React.useEffect(() => { setDraft(state.distro); }, [state.distro]);
+      if (!match) return null;
+      const invalid = draft.trim() !== '' && !validDistro(draft);
+      return h('section', { className: 'dsh-wsl-links-panel', 'data-dsh-wsl-file-links': '', 'aria-label': t('title') },
+        style(),
+        h('h3', { className: 'dsh-wsl-links-title' }, t('title')),
+        h('p', { className: 'dsh-wsl-links-copy' }, t('description')),
+        hostWindows ? h(React.Fragment, null,
+          h('div', { className: 'dsh-wsl-links-row' },
+            h('label', { className: 'dsh-wsl-links-check' },
+              h('input', {
+                type: 'checkbox',
+                checked: state.enabled,
+                onChange: event => { store.set({ enabled: event.currentTarget.checked }); },
+              }),
+              h('span', null, t('toggle')),
+            ),
+            h('div', { className: 'dsh-wsl-links-field' },
+              h('label', { className: 'dsh-wsl-links-label', htmlFor: 'dsh-wsl-links-distro' }, t('distro')),
+              h('input', {
+                id: 'dsh-wsl-links-distro',
+                type: 'text',
+                className: 'dsh-wsl-links-input',
+                value: draft,
+                spellCheck: false,
+                autoComplete: 'off',
+                'aria-invalid': invalid ? 'true' : 'false',
+                onChange: event => {
+                  const next = event.currentTarget.value;
+                  setDraft(next);
+                  if (validDistro(next)) store.set({ distro: next.trim() });
+                },
+                onBlur: () => { if (!validDistro(draft)) setDraft(state.distro); },
+                onKeyDown: event => { if (event.key === 'Enter') event.currentTarget.blur(); },
+              }),
+              h('p', { className: 'dsh-wsl-links-note' }, t('distroHint')),
+              invalid ? h('p', { className: 'dsh-wsl-links-error', role: 'alert' }, t('invalid')) : null,
+            ),
+          ),
+          h('p', { className: 'dsh-wsl-links-note' }, t('immediate')),
+          h('p', { className: 'dsh-wsl-links-note' }, t('scopeNote')),
+          h('p', { className: 'dsh-wsl-links-note' }, t('defaultOn')),
+        ) : h('p', { className: 'dsh-wsl-links-error', role: 'status' }, t('nonWindows')),
+      );
+    }
+
+    return { WslFileLinksPanel, useLocale };
+  }
+
+  function install(ctx, React, options = {}) {
+    if (!ctx || typeof ctx.inject !== 'function') return undefined;
+    const ui = createUi.call(null, React);
+    return ctx.inject(['slots', 'locale', 'sidebarRight', 'sessions', 'remote'], scope => {
+      const storage = options.storage ?? (typeof globalThis !== 'undefined' ? globalThis.localStorage : undefined);
+      const store = createSettingsStore(storage);
+      const windows = hostIsWindows(scope, options.hostWindows);
+      scope.effect(() => wrapSidebarRight(scope, store, windows), 'wsl-file-links: sidebar preview navigation');
+      scope.slots.inject('plugins.bundle.settings', () => scope.slots.register({
+        name: 'plugins.bundle.settings',
+        id: 'ui-enhancement-wsl-file-links',
+        order: 6,
+      }, props => React.createElement(ui.WslFileLinksPanel, { ...props, scope, store, hostWindows: windows })));
+    });
+  }
+
+  return {
+    STORAGE_KEY,
+    DEFAULT_DISTRO,
+    STRINGS,
+    languageFor,
+    translator,
+    validDistro,
+    normalizeSettings,
+    readSettings,
+    writeSettings,
+    createSettingsStore,
+    hostIsWindows,
+    distroFromPath,
+    readSessionMeta,
+    sessionWslContext,
+    mapPosixPath,
+    parseSessionFileAddress,
+    formatSessionFileAddress,
+    translateFileAddress,
+    wrapSidebarRight,
+    createUi,
+    install,
+  };
+}
+    // <<< END INLINED HELPERS >>>
 
     return {
       // DSH 0.4 removed the legacy `timer` Client service key (Cordis timers now
@@ -2503,10 +3872,9 @@ const PET_SOUND_LIBRARY = [
       // Pure import/state surface for format-level verification; never used by
       // the UI itself (which goes through the same functions internally).
       __test: {
-        watchSettingsHub,
-        followSettingsLink,
-        PluginSettings,
         movePluginFocus,
+        createGithubUpdaterToolkit,
+        createWslFileLinksToolkit,
         parseVsCodeTheme,
         parseJetBrainsTheme,
         parseIclsTheme,
@@ -2536,15 +3904,6 @@ const PET_SOUND_LIBRARY = [
 
         localeDisposer = ctx.locale.register(NS, {
           en: {
-          'hub.title': 'Plugin settings',
-          'hub.back': 'Back to plugin settings',
-          'hub.debug': 'Advanced debugging',
-          'hub.backRelay': 'Back to DSH-Codex Relay',
-          'hub.relay': 'Codex CLI accounts, models, WSL and workspace imports',
-          'hub.connect': 'ChatGPT or API access, usage limits and model selection',
-          'hub.studio': 'Interface themes, desktop pet and notification sounds',
-          'hub.unavailable': 'This settings page is no longer available.',
-          'module.tab': 'DSH UI Enhancement',
           'module.title': 'DSH UI Enhancement',
           'module.subtitle': 'A unified theme studio and desktop companion: VS Code, JetBrains, and Zed palettes, live preview, plus the DSH Pet.',
           'module.sources': 'Theme sources',
@@ -2651,15 +4010,6 @@ const PET_SOUND_LIBRARY = [
           'remove.label': 'Remove',
         },
         zh: {
-          'hub.title': '插件设置',
-          'hub.back': '返回插件设置',
-          'hub.debug': '高级调试',
-          'hub.backRelay': '返回 DSH-Codex Relay',
-          'hub.relay': '管理 Codex CLI 账户、模型、WSL 连接与工作区导入',
-          'hub.connect': '切换 ChatGPT 订阅或 API，查看额度并选择模型',
-          'hub.studio': '更换界面主题，设置桌面宠物与提示音',
-          'hub.unavailable': '该插件的设置页已不可用。',
-          'module.tab': 'DSH UI Enhancement',
           'module.title': 'DSH UI Enhancement',
           'module.subtitle': '预览、导入和应用 VS Code、JetBrains 与 Zed 主题，或设置 DSH 桌面宠物。',
           'module.sources': '主题来源',
@@ -3787,17 +5137,49 @@ const PET_SOUND_LIBRARY = [
           console.error('ui-enhancement: pet overlay registration failed', err);
         }
 
-        // Keep the original section even if the optional hub cannot activate.
+        // Better UI settings live on the Plugins page: the bundle page and the
+        // component row both open the same theme, pet, WSL and update surface.
         try {
-          ctx.slots.inject('settings.section', () =>
-            ctx.slots.register(
-              { name: 'settings.section', id: 'ui-enhancement', order: 50, label: () => t('module.tab') },
-              EnhancementBrowser,
-            ),
-          );
-          watchSettingsHub(ctx, t, EnhancementBrowser);
+          ctx.slots.inject('plugins.bundle.config', () => ctx.slots.register({
+            name: 'plugins.bundle.config',
+            key: 'dsh-ui-enhancement',
+            locale: NS,
+          }, () => h(EnhancementBrowser)));
+          ctx.slots.inject('plugins.row.config', () => ctx.slots.register({
+            name: 'plugins.row.config',
+            key: 'dsh-ui-enhancement#ui-enhancement',
+            locale: NS,
+          }, () => h(EnhancementBrowser)));
         } catch (err) {
-          console.error('ui-enhancement: settings section registration failed', err);
+          console.error('ui-enhancement: plugins page registration failed', err);
+        }
+
+        // Built-in WSL file-link fix. The helper is inlined from the shared
+        // wsl-file-links.js (see tools/inline-helpers.cjs) and registers its own
+        // switch in the Plugins page bundle settings panel.
+        try {
+          const wslLinks = createWslFileLinksToolkit(React).install(ctx, React);
+          if (wslLinks && typeof wslLinks.then === 'function') {
+            wslLinks.then(() => undefined, (err) => {
+              console.error('ui-enhancement: WSL file links registration failed', err);
+            });
+          }
+        } catch (err) {
+          console.error('ui-enhancement: WSL file links setup failed', err);
+        }
+
+        // Built-in GitHub updater. The helper is inlined from the shared
+        // github-updater.js and adds its own button/panel to this package's
+        // Plugins page; it uses DSH's native plugin manager update path.
+        try {
+          const updater = createGithubUpdaterToolkit(React).installGithubUpdater(ctx, React, { packageName: 'dsh-ui-enhancement', repo: 'dsh-ui-enhancement' });
+          if (updater && typeof updater.then === 'function') {
+            updater.then(() => undefined, (err) => {
+              console.error('ui-enhancement: GitHub updater registration failed', err);
+            });
+          }
+        } catch (err) {
+          console.error('ui-enhancement: GitHub updater setup failed', err);
         }
 
         // ---- built-in home-whale ink: theme colour with guaranteed contrast ----

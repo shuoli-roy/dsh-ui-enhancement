@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "DSH UI Enhancement",
-    "description": "Open Settings → Plugin settings for DSH UI Enhancement and the available DSH-Codex Relay and Connect pages. Relay’s Advanced debugging is in its own settings. Preview VS Code, JetBrains or Zed themes and customize a desktop pet and sounds. The optional always-on-top companion requires Windows."
+    "description": "Open Plugins in the left sidebar, select DSH UI Enhancement and open its Settings tab. Preview, import and apply VS Code, JetBrains and Zed themes; customize the desktop pet, its Windows always-on-top companion window and its sounds. The built-in home whale ink and decoration are included. The plugin page also provides WSL file links: on Windows Desktop they are on by default, use Ubuntu by default and can be switched or changed there, mapping absolute Linux paths from WSL sessions so Windows can preview and open those files. WSL file links affect only WSL sessions and only file preview/open; they are not a security sandbox. The plugin page offers Check again and an Update to vX button when this copy was installed from Git pinned to a full 40-character commit; tgz or Release copies show a manual-update hint and must be updated from Releases. Existing theme, pet and sound preferences are preserved.",
+    "detail": "docs/DETAIL.md"
   }
 }

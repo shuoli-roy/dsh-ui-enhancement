@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "DSH UI Enhancement",
+    "description": "Ouvrez Plugins dans la barre latérale gauche, sélectionnez DSH UI Enhancement et ouvrez son onglet Settings. Prévisualisez, importez et appliquez des thèmes VS Code, JetBrains et Zed ; personnalisez la mascotte de bureau, sa fenêtre compagnon toujours au premier plan sous Windows et les sons. L’encre et la décoration de baleine intégrées à l’accueil sont incluses. La page du plugin propose aussi les liens de fichiers WSL : sous Windows Desktop, ils sont activés par défaut, utilisent Ubuntu par défaut et peuvent y être activés ou modifiés ; ils associent les chemins Linux absolus des sessions WSL pour que Windows puisse prévisualiser et ouvrir ces fichiers. Les liens de fichiers WSL ne concernent que les sessions WSL et uniquement l’aperçu/l’ouverture de fichiers ; ce n’est pas un bac à sable de sécurité. La page du plugin propose « Vérifier à nouveau » et, pour une copie installée depuis Git épinglée à un commit complet de 40 caractères, le bouton « Mettre à jour vers vX » ; les copies tgz ou Release affichent un avis de mise à jour manuelle et doivent être mises à jour depuis Releases. Les préférences existantes de thème, mascotte et sons sont conservées.",
+    "detail": "docs/DETAIL.fr.md"
+  }
+}

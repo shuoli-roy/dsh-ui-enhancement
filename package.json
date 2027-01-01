@@ -1,7 +1,8 @@
 {
   "name": "dsh-ui-enhancement",
-  "version": "1.5.1",
-  "description": "One Plugin settings entry for DSH-Codex Relay, DSH-Codex Connect and DSH UI Enhancement. Preview and apply VS Code, JetBrains and Zed themes, configure a pixel desktop pet and choose notification sounds.",
+  "displayName": "DSH UI Enhancement",
+  "version": "1.6.0",
+  "description": "Open DSH UI Enhancement from the Plugins page to preview and apply VS Code, JetBrains and Zed themes, customize the DSH Pet and notification sounds, enable WSL file links on Windows Desktop, and update the plugin directly from GitHub.",
   "keywords": [
     "deepseek-harness",
     "dsh",
@@ -22,7 +23,11 @@
     "always-on-top"
   ],
   "license": "MIT",
-  "author": "zxbc",
+  "author": "shuoli-roy",
+  "contributors": [
+    "zxbc (original dsh-vscode-themes2 author)",
+    "shuoli-roy"
+  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/shuoli-roy/dsh-ui-enhancement.git"
@@ -30,6 +35,10 @@
   "homepage": "https://github.com/shuoli-roy/dsh-ui-enhancement",
   "type": "module",
   "main": "./index.js",
+  "scripts": {
+    "inline:helpers": "node tools/inline-helpers.cjs",
+    "check:helpers": "node tools/inline-helpers.cjs --check"
+  },
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
@@ -41,9 +50,13 @@
   "files": [
     "index.js",
     "client.js",
+    "github-updater.js",
+    "wsl-file-links.js",
     "cordis.patch.yml",
     "locale/*.json",
+    "docs/DETAIL*.md",
     "icon.svg",
+    "NOTICE",
     "pet-native.cs",
     "pet-native.json",
     "pet-native.html",
@@ -70,6 +83,10 @@
     "client": {
       "platform": "web",
       "inject": [
+        "@deepseek-ai/dsh-api-remotes",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-plugin-manager",
+        "@deepseek-ai/dsh-client-ui-settings",
         "@deepseek-ai/dsh-client-ui-theme"
       ]
     }

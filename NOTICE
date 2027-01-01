@@ -1,0 +1,45 @@
+dsh-ui-enhancement 1.6.0
+Copyright (c) 2026 shuoli-roy and DSH UI Enhancement contributors
+
+Original project
+---------------
+DSH UI Enhancement is an independently maintained derivative of
+dsh-vscode-themes2 by zxbc:
+https://github.com/zxbc/dsh-vscode-themes2
+
+Copyright (c) 2026 zxbc
+The original MIT license and copyright notice are retained in LICENSE.
+Changes include the new package identity, the migration to DSH 0.4, the
+Plugins-page settings surface, the Windows WSL file-links switch, and the
+in-plugin GitHub updater.
+
+DS Harness Remote 0.7.0 attribution
+-----------------------------------
+The update-state classification and semantic version comparison design used
+by github-updater.js is adapted from DS Harness Remote 0.7.0
+(MIT License, Copyright (c) liguobao).
+
+DS Harness Remote 0.7.0 is licensed under the MIT License:
+
+Copyright (c) liguobao
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+The updater uses DSH's native plugin manager update flow for installation and
+removal, and reports update states with the adapted classification ideas.

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "DSH UI Enhancement",
+    "description": "Abre Plugins en la barra lateral izquierda, selecciona DSH UI Enhancement y abre su pestaña Settings. Previsualiza, importa y aplica temas de VS Code, JetBrains y Zed; personaliza la mascota de escritorio, su ventana compañera siempre visible en Windows y los sonidos. Se incluyen la tinta y la decoración de ballena integradas en la página de inicio. La página del complemento también ofrece WSL file links: en Windows Desktop están activados de forma predeterminada, usan Ubuntu por defecto y pueden activarse o modificarse allí; asignan rutas absolutas de Linux de sesiones WSL para que Windows pueda previsualizar y abrir esos archivos. El interruptor WSL file links solo afecta a sesiones WSL y solo a la vista previa/apertura de archivos; no es una caja de seguridad. La página del complemento ofrece «Volver a comprobar» y, si esta copia se instaló desde Git fijado a un commit completo de 40 caracteres, el botón «Actualizar a vX»; las copias tgz o de Release muestran un aviso de actualización manual y deben actualizarse desde Releases. Las preferencias existentes de temas, mascota y sonidos se conservan.",
+    "detail": "docs/DETAIL.es.md"
+  }
+}
